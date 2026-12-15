@@ -9,7 +9,19 @@ import { useAuth } from "../lib/auth";
 import { formatDate } from "../lib/format";
 import { useSettings, useTestEmail } from "../lib/queries";
 
-function Section({ icon, title, description, children }: { icon: ReactNode; title: string; description?: string; children: ReactNode }) {
+function Section({
+  icon,
+  title,
+  description,
+  flush = false,
+  children,
+}: {
+  icon: ReactNode;
+  title: string;
+  description?: string;
+  flush?: boolean;
+  children: ReactNode;
+}) {
   return (
     <Card>
       <CardHeader
@@ -21,7 +33,7 @@ function Section({ icon, title, description, children }: { icon: ReactNode; titl
         }
         description={description}
       />
-      <div className="px-5 py-4">{children}</div>
+      {flush ? children : <div className="px-5 py-4">{children}</div>}
     </Card>
   );
 }
@@ -57,15 +69,15 @@ function PasswordForm() {
       <Field label="New password" htmlFor="pw-new">
         <Input id="pw-new" type="password" autoComplete="new-password" minLength={10} value={next} onChange={(e) => setNext(e.target.value)} required />
       </Field>
-      <Button type="submit" loading={busy} className="sm:mb-px">
+      <Button type="submit" loading={busy}>
         Change password
       </Button>
       {error ? (
-        <p className="text-[12px] text-bad sm:col-span-3" role="alert">
+        <p className="text-[13px] text-bad sm:col-span-3" role="alert">
           {error}
         </p>
       ) : (
-        <p className="text-[12px] text-ink-3 sm:col-span-3">At least 10 characters. Changing it signs out every other browser.</p>
+        <p className="text-[13px] text-ink-3 sm:col-span-3">At least 10 characters. Changing it signs out every other browser.</p>
       )}
     </form>
   );
@@ -84,22 +96,22 @@ export function SettingsPage() {
         title="Settings"
         description={
           <>
-            Business, email and schedule settings come from the <code className="font-mono text-[12.5px]">.env</code> file, so
+            Business, email and schedule settings come from the <span className="font-medium text-ink-2">.env</span> file, so
             secrets never pass through the browser. Edit it and restart to change them.
           </>
         }
       />
       <div className="grid gap-6 lg:grid-cols-2">
-        <Section icon={<Mail className="size-4" />} title="Email delivery" description="Where reminder emails are sent from">
+        <Section icon={<Mail className="size-4" />} title="Email delivery" description="Where reminder emails are sent from" flush>
           {s && (
             <>
-              <div className="mb-4">
+              <div className="border-b border-line px-5 py-4">
                 {s.mail_is_test_inbox ? (
-                  <div className="rounded-lg bg-soon-bg px-3 py-2.5 text-[13px] ring-1 ring-soon-line ring-inset">
+                  <div className="rounded-lg bg-soon-bg px-4 py-3 text-[13px]">
                     <div className="font-medium text-soon">Test inbox: emails don't reach clients</div>
                     <div className="mt-0.5 text-ink-2">
-                      Mail goes to Mailpit. Open <span className="font-mono text-[12.5px]">http://localhost:8025</span> to read it. Add a real
-                      SMTP server in <span className="font-mono text-[12.5px]">.env</span> to go live.
+                      Mail goes to Mailpit. Open <span>http://localhost:8025</span> to read it. Add a real
+                      SMTP server in <span>.env</span> to go live.
                     </div>
                   </div>
                 ) : (
@@ -110,13 +122,13 @@ export function SettingsPage() {
                 items={[
                   { label: "From", value: s.mail_from },
                   { label: "Reply-To", value: s.mail_reply_to || <span className="text-ink-4">Same as From</span> },
-                  { label: "SMTP server", value: <span className="font-mono text-[12.5px]">{s.smtp_host}:{s.smtp_port}</span> },
+                  { label: "SMTP server", value: <span>{s.smtp_host}:{s.smtp_port}</span> },
                   { label: "Encryption", value: s.smtp_security === "none" ? "None" : s.smtp_security.toUpperCase() },
                   { label: "Sign-in", value: s.smtp_auth ? "Username and password (hidden)" : "None" },
                 ]}
               />
               <form
-                className="mt-5 flex gap-2 border-t border-line/70 pt-4"
+                className="flex gap-2 border-t border-line px-5 py-4"
                 onSubmit={(event) => {
                   event.preventDefault();
                   test.mutate(to, {
@@ -135,7 +147,7 @@ export function SettingsPage() {
         </Section>
 
         <div className="space-y-6">
-          <Section icon={<CalendarClock className="size-4" />} title="Daily check">
+          <Section icon={<CalendarClock className="size-4" />} title="Daily check" flush>
             {s && (
               <DescriptionList
                 items={[
@@ -147,7 +159,7 @@ export function SettingsPage() {
               />
             )}
           </Section>
-          <Section icon={<Store className="size-4" />} title="Business">
+          <Section icon={<Store className="size-4" />} title="Business" flush>
             {s && (
               <DescriptionList
                 items={[

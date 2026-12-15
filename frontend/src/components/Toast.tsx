@@ -33,12 +33,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={toast.id}
             role={toast.tone === "bad" ? "alert" : "status"}
-            className="pointer-events-auto flex max-w-sm animate-pop-in items-start gap-2.5 rounded-lg bg-ink px-3.5 py-2.5 text-[13px] text-white shadow-pop"
+            className="pointer-events-auto flex max-w-sm animate-pop-in items-start gap-2.5 rounded-xl bg-ink px-4 py-3 text-[14px] text-white shadow-pop"
           >
             {toast.tone === "ok" ? (
-              <CheckCircle2 className="mt-px size-4 shrink-0 text-brand-300" />
+              <CheckCircle2 className="mt-px size-4 shrink-0 text-[#30d158]" />
             ) : (
-              <AlertCircle className={clsx("mt-px size-4 shrink-0 text-[#f7a49c]")} />
+              <AlertCircle className={clsx("mt-px size-4 shrink-0 text-[#ff453a]")} />
             )}
             <span>{toast.message}</span>
           </div>

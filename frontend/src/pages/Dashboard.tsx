@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { AlertTriangle, ArrowRight, CalendarCheck2, CircleCheck, Mail, MailX, Play, Plus } from "lucide-react";
+import { AlertTriangle, CalendarCheck2, ChevronRight, CircleCheck, Mail, MailX, Plus, RefreshCw } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 
@@ -8,7 +8,6 @@ import { useNewInvoice } from "../components/Layout";
 import { MonthlyChart } from "../components/MonthlyChart";
 import { useToast } from "../components/Toast";
 import { Badge, Button, Card, CardHeader, EmptyState, PageHeader, Skeleton } from "../components/ui";
-import { useAuth } from "../lib/auth";
 import { formatDateTime, formatMoney, formatShortDate, plural, relativeDay, timeAgo } from "../lib/format";
 import { useDashboard, useRunNow } from "../lib/queries";
 import { STEP_SHORT } from "../lib/status";
@@ -33,23 +32,20 @@ function Metric({
   return (
     <Link
       to={to}
-      className="group rounded-xl bg-surface px-5 py-4 shadow-card transition-shadow hover:shadow-[0_1px_2px_rgb(28_27_25/0.06),0_0_0_1px_var(--color-line-strong)]"
+      className="group rounded-xl bg-surface p-5 shadow-card transition-colors hover:bg-subtle"
     >
-      <div className="flex items-center gap-1.5 text-[13px] text-ink-3">
-        {tone && <span className={clsx("size-1.5 rounded-full", { bad: "bg-bad", soon: "bg-soon", ok: "bg-ok" }[tone])} />}
-        {label}
-      </div>
+      <div className="text-[13px] font-medium text-ink-3">{label}</div>
       <div
         className={clsx(
-          "tabular mt-1 truncate text-[26px] leading-8 font-semibold tracking-[-0.02em]",
+          "tabular mt-1 truncate text-[28px] leading-[34px] font-semibold tracking-[-0.025em]",
           tone === "bad" && nonzero && "text-bad",
         )}
       >
         {formatMoney(amount, currency, { cents: false })}
       </div>
-      <div className="mt-1 flex items-center justify-between text-[12px] text-ink-3">
+      <div className="mt-1 flex items-center justify-between text-[13px] text-ink-3">
         <span>{hint}</span>
-        <ArrowRight className="size-3.5 opacity-0 transition-opacity group-hover:opacity-100" />
+        <ChevronRight className="size-4 text-ink-4" />
       </div>
     </Link>
   );
@@ -59,58 +55,54 @@ function OverdueBanner({ data }: { data: Dashboard }) {
   const navigate = useNavigate();
   if (!data.overdue.count) return null;
   return (
-    <div className="mb-6 flex flex-wrap items-center gap-4 rounded-xl border border-bad-line bg-bad-bg/60 px-5 py-3.5">
-      <div className="flex size-8 items-center justify-center rounded-lg bg-surface text-bad shadow-card">
-        <AlertTriangle className="size-4" />
-      </div>
+    <Card className="mb-6 flex flex-wrap items-center gap-4 p-5">
+      <AlertTriangle className="size-5 shrink-0 text-bad" strokeWidth={2} />
       <div className="min-w-0 flex-1">
-        <div className="font-medium">
+        <div className="text-[15px] font-semibold">
           {formatMoney(data.overdue.amount, data.currency)} is overdue across {plural(data.overdue.count, "invoice")}
         </div>
-        <div className="text-[13px] text-ink-3">
-          Reminders go out automatically, getting firmer at 7, 14 and 30 days. Mark invoices paid to stop them.
+        <div className="mt-0.5 text-[13px] text-ink-3">
+          Reminders go out automatically and get firmer at 7, 14 and 30 days. Mark an invoice paid to stop them.
         </div>
       </div>
-      <Button variant="secondary" onClick={() => navigate("/invoices?view=overdue")}>
-        Review overdue
-      </Button>
-    </div>
+      <Button onClick={() => navigate("/invoices?view=overdue")}>Review overdue</Button>
+    </Card>
   );
 }
 
 function Aging({ data }: { data: Dashboard }) {
   const max = Math.max(1, ...data.aging.map((b) => Number(b.amount)));
   return (
-    <ul className="space-y-3.5 px-5 py-4">
+    <ul className="space-y-4 p-5">
       {data.aging.map((bucket, index) => {
         const value = Number(bucket.amount);
         return (
           <li key={bucket.key}>
-            <div className="mb-1.5 flex items-baseline justify-between gap-3 text-[13px]">
+            <div className="mb-2 flex items-baseline justify-between gap-3 text-[14px]">
               <span className="text-ink-2">{bucket.label}</span>
               <span className="tabular">
                 <span className="font-medium">{formatMoney(bucket.amount, data.currency, { cents: false })}</span>
                 <span className="text-ink-4"> · {bucket.count}</span>
               </span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-black/[0.05]">
+            <div className="h-1.5 overflow-hidden rounded-full bg-fill">
               <div
-                className={clsx("h-full rounded-full", index === 0 ? "bg-ink-3" : index === 1 ? "bg-soon" : "bg-bad")}
+                className={clsx("h-full rounded-full", index === 0 ? "bg-ink-4" : index === 1 ? "bg-[#ff9500]" : "bg-[#ff3b30]")}
                 style={{ width: `${value ? Math.max(2, (value / max) * 100) : 0}%` }}
               />
             </div>
           </li>
         );
       })}
-      <li className="flex items-center gap-4 pt-1 text-[12px] text-ink-3">
+      <li className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-3">
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-ink-3" /> Not yet due
+          <span className="size-2 rounded-full bg-ink-4" /> Not yet due
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-soon" /> Up to 30 days late
+          <span className="size-2 rounded-full bg-[#ff9500]" /> Up to 30 days late
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-bad" /> Over 30 days late
+          <span className="size-2 rounded-full bg-[#ff3b30]" /> Over 30 days late
         </span>
       </li>
     </ul>
@@ -129,27 +121,27 @@ function LatePayers({ data }: { data: Dashboard }) {
     <table className="w-full text-[13px]">
       <thead>
         <tr className="text-left text-[12px] text-ink-3">
-          <th className="py-2 pl-5 font-medium">Client</th>
-          <th className="py-2 text-right font-medium">Overdue</th>
-          <th className="py-2 pr-5 text-right font-medium">Oldest</th>
+          <th className="px-5 py-3 font-medium">Client</th>
+          <th className="py-3 text-right font-medium">Overdue</th>
+          <th className="px-5 py-3 text-right font-medium">Oldest</th>
         </tr>
       </thead>
-      <tbody className="divide-y divide-line/70 border-t border-line/70">
+      <tbody className="divide-y divide-line border-t border-line">
         {data.late_payers.map((payer, i) => (
-          <tr key={payer.client_id} className="relative hover:bg-subtle">
-            <td className="py-2.5 pl-5">
+          <tr key={payer.client_id} className="relative text-[14px] hover:bg-subtle">
+            <td className="px-5 py-3">
               <Link to={`/clients/${payer.client_id}`} className="flex items-center gap-2.5 after:absolute after:inset-0">
-                <span className="tabular w-4 text-[12px] text-ink-4">{i + 1}</span>
+                <span className="tabular w-4 text-[13px] text-ink-4">{i + 1}</span>
                 <span className="min-w-0">
                   <span className="block truncate font-medium">{payer.name}</span>
                   <span className="block text-[12px] text-ink-3">{plural(payer.overdue_count, "invoice")}</span>
                 </span>
               </Link>
             </td>
-            <td className="tabular py-2.5 text-right font-medium text-bad">
+            <td className="tabular py-3 text-right font-medium text-bad">
               {formatMoney(payer.overdue_amount, data.currency, { cents: false })}
             </td>
-            <td className="tabular py-2.5 pr-5 text-right text-ink-2">{payer.oldest_days} days</td>
+            <td className="tabular px-5 py-3 text-right text-ink-2">{payer.oldest_days} days</td>
           </tr>
         ))}
       </tbody>
@@ -166,21 +158,21 @@ function Upcoming({ data }: { data: Dashboard }) {
     );
   }
   return (
-    <ul className="divide-y divide-line/70">
+    <ul className="divide-y divide-line">
       {data.upcoming.map((invoice) => (
-        <li key={invoice.id} className="relative flex items-center gap-3 px-5 py-2.5 hover:bg-subtle">
-          <div className="w-11 shrink-0 text-center leading-tight">
-            <div className="text-[11px] text-ink-4 uppercase">{formatShortDate(invoice.due_date).split(" ")[0]}</div>
-            <div className="tabular text-[16px] font-semibold">{formatShortDate(invoice.due_date).split(" ")[1]}</div>
+        <li key={invoice.id} className="relative flex items-center gap-3 px-5 py-3 hover:bg-subtle">
+          <div className="w-10 shrink-0 text-center leading-tight">
+            <div className="text-[11px] font-semibold text-bad uppercase">{formatShortDate(invoice.due_date).split(" ")[0]}</div>
+            <div className="tabular text-[18px] font-medium">{formatShortDate(invoice.due_date).split(" ")[1]}</div>
           </div>
           <Link to={`/invoices/${invoice.id}`} className="min-w-0 flex-1 after:absolute after:inset-0">
-            <div className="truncate font-medium">{invoice.client.name}</div>
-            <div className="truncate text-[12px] text-ink-3">
-              <span className="font-mono">{invoice.number}</span> · {relativeDay(data.today, invoice.due_date)}
+            <div className="truncate text-[14px] font-medium">{invoice.client.name}</div>
+            <div className="truncate text-[13px] text-ink-3">
+              {invoice.number} · {relativeDay(data.today, invoice.due_date)}
             </div>
           </Link>
-          <div className="text-right">
-            <div className="tabular font-medium">{formatMoney(invoice.amount, data.currency)}</div>
+          <div className="flex flex-col items-end gap-1">
+            <div className="tabular text-[14px] font-medium">{formatMoney(invoice.amount, data.currency)}</div>
             <InvoiceStatusBadge invoice={invoice} />
           </div>
         </li>
@@ -198,25 +190,22 @@ function RecentEmails({ data }: { data: Dashboard }) {
     );
   }
   return (
-    <ul className="divide-y divide-line/70">
+    <ul className="divide-y divide-line">
       {data.recent_emails.map((email) => (
-        <li key={email.id} className="relative flex items-center gap-3 px-5 py-2.5 hover:bg-subtle">
-          <span
-            className={clsx(
-              "flex size-7 shrink-0 items-center justify-center rounded-full",
-              email.status === "failed" ? "bg-bad-bg text-bad" : "bg-brand-50 text-brand-700",
-            )}
-          >
-            {email.status === "failed" ? <MailX className="size-3.5" /> : <Mail className="size-3.5" />}
-          </span>
+        <li key={email.id} className="relative flex items-center gap-3 px-5 py-3 hover:bg-subtle">
+          {email.status === "failed" ? (
+            <MailX className="size-[18px] shrink-0 text-bad" strokeWidth={1.75} />
+          ) : (
+            <Mail className="size-[18px] shrink-0 text-brand-600" strokeWidth={1.75} />
+          )}
           <Link to={`/invoices/${email.invoice_id}`} className="min-w-0 flex-1 after:absolute after:inset-0">
-            <div className="truncate">
+            <div className="truncate text-[14px]">
               <span className="font-medium">{email.client_name}</span>
               <span className="text-ink-3"> · {STEP_SHORT[email.kind]}</span>
             </div>
-            <div className="truncate text-[12px] text-ink-3">{email.subject}</div>
+            <div className="truncate text-[13px] text-ink-3">{email.subject}</div>
           </Link>
-          <div className="shrink-0 text-right text-[12px] text-ink-3">
+          <div className="shrink-0 text-right text-[13px] text-ink-3">
             {email.status === "failed" ? <Badge tone="bad">Failed</Badge> : timeAgo(email.sent_at ?? email.created_at)}
           </div>
         </li>
@@ -227,22 +216,20 @@ function RecentEmails({ data }: { data: Dashboard }) {
 
 export function DashboardPage() {
   const { data, isLoading } = useDashboard();
-  const { user } = useAuth();
   const newInvoice = useNewInvoice();
   const run = useRunNow();
   const toast = useToast();
 
-  const hour = new Date().getHours();
-  const greeting = hour < 12 ? "Good morning" : hour < 18 ? "Good afternoon" : "Good evening";
+  const todayLabel = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" }).format(new Date());
 
   return (
     <>
       <PageHeader
-        title={`${greeting}, ${user.name.split(" ")[0]}`}
-        description="Who owes you, what's coming due, and which reminders went out."
+        title="Summary"
+        description={todayLabel}
         actions={
           <Button
-            icon={<Play className="size-3.5" />}
+            icon={<RefreshCw className="size-3.5" />}
             loading={run.isPending}
             onClick={() =>
               run.mutate(undefined, {
@@ -264,7 +251,7 @@ export function DashboardPage() {
       {isLoading || !data ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-[108px] rounded-xl" />
+            <Skeleton key={i} className="h-[118px] rounded-xl" />
           ))}
         </div>
       ) : data.outstanding.count === 0 && data.collected_30d.count === 0 && data.months.every((m) => Number(m.invoiced) === 0) ? (
@@ -327,7 +314,7 @@ export function DashboardPage() {
           <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_360px]">
             <Card>
               <CardHeader title="Invoiced vs collected" description="Last 6 months, by issue date and payment date" />
-              <div className="px-5 py-4">
+              <div className="p-5">
                 <MonthlyChart points={data.months} currency={data.currency} />
               </div>
             </Card>
@@ -342,7 +329,7 @@ export function DashboardPage() {
               <CardHeader
                 title="Top late payers"
                 action={
-                  <Link to="/clients?sort=overdue" className="text-[13px] font-medium text-brand-700 hover:underline">
+                  <Link to="/clients?sort=overdue" className="text-[14px] text-brand-700 hover:underline">
                     All clients
                   </Link>
                 }
@@ -353,7 +340,7 @@ export function DashboardPage() {
               <CardHeader
                 title="Coming due"
                 action={
-                  <Link to="/invoices?view=open" className="text-[13px] font-medium text-brand-700 hover:underline">
+                  <Link to="/invoices?view=open" className="text-[14px] text-brand-700 hover:underline">
                     View all
                   </Link>
                 }
@@ -371,7 +358,7 @@ export function DashboardPage() {
                   : "The daily check has not run yet"
               }
               action={
-                <Link to="/activity" className="text-[13px] font-medium text-brand-700 hover:underline">
+                <Link to="/activity" className="text-[14px] text-brand-700 hover:underline">
                   Email activity
                 </Link>
               }

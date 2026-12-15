@@ -51,7 +51,7 @@ export function ClientPage() {
       </Link>
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <span className="flex size-11 items-center justify-center rounded-full bg-brand-50 text-[15px] font-semibold text-brand-800 ring-1 ring-brand-100">
+          <span className="flex size-11 items-center justify-center rounded-full bg-fill-strong text-[15px] font-semibold text-ink-2">
             {initials(client.name)}
           </span>
           <div>
@@ -79,7 +79,7 @@ export function ClientPage() {
         </div>
       </div>
 
-      <Card className="mb-6 grid divide-y divide-line/70 sm:grid-cols-4 sm:divide-x sm:divide-y-0">
+      <Card className="mb-6 grid divide-y divide-line sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <Stat label="Outstanding" value={formatMoney(client.outstanding, currency)} />
         <Stat label="Overdue" value={formatMoney(client.overdue_amount, currency)} tone="bad" />
         <Stat label="Paid to date" value={formatMoney(client.paid_total, currency)} />

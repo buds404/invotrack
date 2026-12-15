@@ -1,4 +1,7 @@
 // Small, reusable building blocks. Styling lives here so pages stay readable.
+//
+// Spacing scale (4px steps): groups are inset 20px (p-5), list rows are 12px x 20px
+// (py-3 px-5), and groups sit 24px apart (gap-6 / mt-6). Keep to these.
 
 import { clsx } from "clsx";
 import { ChevronLeft, ChevronRight, LoaderCircle, X } from "lucide-react";
@@ -11,18 +14,15 @@ import type {
 } from "react";
 import { forwardRef } from "react";
 
-
 // ------------------------------------------------------------------ Button
 
 type Variant = "primary" | "secondary" | "ghost" | "danger";
 
 const VARIANTS: Record<Variant, string> = {
-  primary:
-    "bg-brand-700 text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.12)] hover:bg-brand-800 active:bg-brand-900 disabled:bg-brand-300",
-  secondary:
-    "bg-surface text-ink shadow-card hover:bg-subtle active:bg-canvas disabled:text-ink-4",
-  ghost: "text-ink-2 hover:bg-black/[0.04] hover:text-ink active:bg-black/[0.06] disabled:text-ink-4",
-  danger: "bg-surface text-bad shadow-card hover:bg-bad-bg disabled:text-ink-4",
+  primary: "bg-brand-700 text-white hover:bg-brand-800 active:bg-brand-900 disabled:bg-brand-300",
+  secondary: "bg-fill text-brand-700 hover:bg-fill-strong active:bg-fill-strong disabled:text-ink-4",
+  ghost: "text-brand-700 hover:bg-fill active:bg-fill-strong disabled:text-ink-4",
+  danger: "bg-fill text-bad hover:bg-fill-strong disabled:text-ink-4",
 };
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -30,11 +30,10 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   size?: "sm" | "md";
   icon?: ReactNode;
   loading?: boolean;
-  shortcut?: string;
 }
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
-  { variant = "secondary", size = "md", icon, loading, shortcut, className, children, disabled, ...rest },
+  { variant = "secondary", size = "md", icon, loading, className, children, disabled, ...rest },
   ref,
 ) {
   return (
@@ -43,8 +42,8 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       type="button"
       disabled={disabled || loading}
       className={clsx(
-        "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-md font-medium whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed",
-        size === "sm" ? "h-7 px-2.5 text-[13px]" : "h-8 px-3 text-[13px]",
+        "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg font-medium whitespace-nowrap transition-colors select-none disabled:cursor-not-allowed",
+        size === "sm" ? "h-7 px-3 text-[13px]" : "h-9 px-4 text-[14px]",
         VARIANTS[variant],
         className,
       )}
@@ -52,11 +51,6 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
     >
       {loading ? <LoaderCircle className="size-3.5 animate-spin" /> : icon}
       {children}
-      {shortcut && (
-        <Kbd className={clsx("max-sm:hidden", variant === "primary" && "border-white/25 bg-white/10 text-white/80")}>
-          {shortcut}
-        </Kbd>
-      )}
     </button>
   );
 });
@@ -65,7 +59,7 @@ export function Kbd({ children, className }: { children: ReactNode; className?: 
   return (
     <kbd
       className={clsx(
-        "ml-0.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded border border-line bg-subtle px-1 font-sans text-[11px] font-medium text-ink-3",
+        "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded bg-surface px-1 font-sans text-[11px] font-medium text-ink-4",
         className,
       )}
     >
@@ -90,9 +84,9 @@ export function CardHeader({
   action?: ReactNode;
 }) {
   return (
-    <header className="flex items-start justify-between gap-4 border-b border-line/70 px-5 py-3.5">
+    <header className="flex min-h-[64px] items-center justify-between gap-4 border-b border-line px-5 py-4">
       <div className="min-w-0">
-        <h2 className="text-[14px] font-semibold">{title}</h2>
+        <h2 className="text-[15px] leading-5 font-semibold">{title}</h2>
         {description && <p className="mt-0.5 text-[13px] text-ink-3">{description}</p>}
       </div>
       {action}
@@ -111,9 +105,9 @@ export function PageHeader({
 }) {
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="text-[22px] leading-7 font-semibold">{title}</h1>
-        {description && <p className="mt-1 max-w-2xl text-[14px] text-ink-3">{description}</p>}
+      <div className="min-w-0">
+        <h1 className="text-[28px] leading-[34px] font-bold tracking-[-0.025em]">{title}</h1>
+        {description && <p className="mt-1 max-w-2xl text-[15px] leading-[21px] text-ink-3">{description}</p>}
       </div>
       {actions && <div className="flex items-center gap-2">{actions}</div>}
     </div>
@@ -134,11 +128,9 @@ export function EmptyState({
   className?: string;
 }) {
   return (
-    <div className={clsx("flex flex-col items-center justify-center px-6 py-14 text-center", className)}>
-      <div className="mb-3 flex size-10 items-center justify-center rounded-lg bg-canvas text-ink-3 ring-1 ring-line">
-        {icon}
-      </div>
-      <h3 className="text-[14px] font-semibold">{title}</h3>
+    <div className={clsx("flex flex-col items-center justify-center px-5 py-12 text-center", className)}>
+      <div className="mb-3 flex size-10 items-center justify-center rounded-full bg-fill text-ink-3">{icon}</div>
+      <h3 className="text-[15px] font-semibold">{title}</h3>
       {children && <p className="mt-1 max-w-sm text-[13px] text-ink-3">{children}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -146,7 +138,7 @@ export function EmptyState({
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div className={clsx("animate-pulse rounded bg-black/[0.06]", className)} />;
+  return <div className={clsx("animate-pulse rounded-md bg-fill", className)} />;
 }
 
 export function Spinner({ className }: { className?: string }) {
@@ -155,16 +147,15 @@ export function Spinner({ className }: { className?: string }) {
 
 // ------------------------------------------------------------------ Forms
 
+const FIELD =
+  "w-full rounded-lg border border-line-strong bg-surface text-[14px] text-ink transition-[border-color,box-shadow] placeholder:text-ink-4 focus:border-brand-600 focus:shadow-[0_0_0_3px_rgb(0_122_255/0.22)] focus:outline-none disabled:bg-subtle disabled:text-ink-3";
+
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }>(
   function Input({ className, invalid, ...rest }, ref) {
     return (
       <input
         ref={ref}
-        className={clsx(
-          "h-8 w-full rounded-md bg-surface px-2.5 text-[13px] text-ink shadow-[0_0_0_1px_var(--color-line-strong)] transition-shadow placeholder:text-ink-4 hover:shadow-[0_0_0_1px_var(--color-ink-4)] focus:shadow-[0_0_0_1px_var(--color-brand-500),0_0_0_3px_var(--color-brand-100)] focus:outline-none disabled:bg-subtle disabled:text-ink-3",
-          invalid && "shadow-[0_0_0_1px_var(--color-bad)]!",
-          className,
-        )}
+        className={clsx(FIELD, "h-9 px-3", invalid && "border-bad! focus:shadow-[0_0_0_3px_rgb(215_0_21/0.18)]!", className)}
         {...rest}
       />
     );
@@ -173,83 +164,9 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
 
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select
-      className={clsx(
-        "h-8 rounded-md bg-surface pr-7 pl-2.5 text-[13px] text-ink shadow-[0_0_0_1px_var(--color-line-strong)] hover:shadow-[0_0_0_1px_var(--color-ink-4)] focus:shadow-[0_0_0_1px_var(--color-brand-500),0_0_0_3px_var(--color-brand-100)] focus:outline-none",
-        "select-chevron appearance-none",
-        className,
-      )}
-      {...rest}
-    >
+    <select className={clsx(FIELD, "select-chevron h-9 appearance-none pr-8 pl-3", className)} {...rest}>
       {children}
     </select>
-  );
-}
-
-export function Segmented<T extends string>({
-  value,
-  options,
-  onChange,
-}: {
-  value: T;
-  options: { value: T; label: string; count?: number }[];
-  onChange: (value: T) => void;
-}) {
-  return (
-    <div className="inline-flex rounded-lg bg-black/[0.045] p-0.5" role="tablist">
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          role="tab"
-          aria-selected={value === option.value}
-          onClick={() => onChange(option.value)}
-          className={clsx(
-            "inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-medium transition-colors",
-            value === option.value ? "bg-surface text-ink shadow-card" : "text-ink-3 hover:text-ink",
-          )}
-        >
-          {option.label}
-          {option.count !== undefined && (
-            <span className="tabular text-[12px] font-normal text-ink-4">{option.count}</span>
-          )}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-export function Pagination({
-  page,
-  pageSize,
-  total,
-  onPage,
-}: {
-  page: number;
-  pageSize: number;
-  total: number;
-  onPage: (page: number) => void;
-}) {
-  const pages = Math.max(1, Math.ceil(total / pageSize));
-  const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
-  const to = Math.min(total, page * pageSize);
-  return (
-    <div className="flex items-center justify-between gap-4 border-t border-line/70 px-4 py-2.5 text-[13px] text-ink-3">
-      <span className="tabular">
-        {from.toLocaleString()}–{to.toLocaleString()} of {total.toLocaleString()}
-      </span>
-      <div className="flex items-center gap-1">
-        <Button variant="ghost" size="sm" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Previous page">
-          <ChevronLeft className="size-4" />
-        </Button>
-        <span className="tabular px-1">
-          {page} / {pages}
-        </span>
-        <Button variant="ghost" size="sm" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label="Next page">
-          <ChevronRight className="size-4" />
-        </Button>
-      </div>
-    </div>
   );
 }
 
@@ -260,11 +177,7 @@ export const Textarea = forwardRef<
   return (
     <textarea
       ref={ref}
-      className={clsx(
-        "w-full rounded-md bg-surface px-2.5 py-2 text-[13px] leading-5 text-ink shadow-[0_0_0_1px_var(--color-line-strong)] transition-shadow placeholder:text-ink-4 hover:shadow-[0_0_0_1px_var(--color-ink-4)] focus:shadow-[0_0_0_1px_var(--color-brand-500),0_0_0_3px_var(--color-brand-100)] focus:outline-none",
-        invalid && "shadow-[0_0_0_1px_var(--color-bad)]!",
-        className,
-      )}
+      className={clsx(FIELD, "px-3 py-2 leading-[21px]", invalid && "border-bad!", className)}
       {...rest}
     />
   );
@@ -292,20 +205,21 @@ export function Field({
     <div className={className}>
       <label htmlFor={htmlFor} className="mb-1.5 flex items-baseline gap-1.5 text-[13px] font-medium text-ink-2">
         {label}
-        {optional && <span className="text-[12px] font-normal text-ink-4">Optional</span>}
+        {optional && <span className="font-normal text-ink-4">Optional</span>}
       </label>
       {children}
       {error ? (
-        <p className="mt-1 text-[12px] text-bad" role="alert">
+        <p className="mt-1.5 text-[12px] text-bad" role="alert">
           {error}
         </p>
       ) : hint ? (
-        <p className="mt-1 text-[12px] text-ink-3">{hint}</p>
+        <p className="mt-1.5 text-[12px] text-ink-3">{hint}</p>
       ) : null}
     </div>
   );
 }
 
+/** iOS-style switch. */
 export function Switch({
   checked,
   onChange,
@@ -326,13 +240,13 @@ export function Switch({
       aria-label={label}
       onClick={() => onChange(!checked)}
       className={clsx(
-        "relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors",
-        checked ? "bg-brand-600" : "bg-black/[0.15]",
+        "relative inline-flex h-6 w-10 shrink-0 items-center rounded-full transition-colors duration-200",
+        checked ? "bg-switch-on" : "bg-fill-strong",
       )}
     >
       <span
         className={clsx(
-          "inline-block size-4 rounded-full bg-white shadow-[0_1px_2px_rgb(0_0_0/0.2)] transition-transform",
+          "inline-block size-5 rounded-full bg-white shadow-thumb transition-transform duration-200",
           checked ? "translate-x-[18px]" : "translate-x-0.5",
         )}
       />
@@ -340,15 +254,81 @@ export function Switch({
   );
 }
 
+/** iOS-style segmented control. */
+export function Segmented<T extends string>({
+  value,
+  options,
+  onChange,
+}: {
+  value: T;
+  options: { value: T; label: string; count?: number }[];
+  onChange: (value: T) => void;
+}) {
+  return (
+    <div className="inline-flex rounded-lg bg-fill p-0.5" role="tablist">
+      {options.map((option) => (
+        <button
+          key={option.value}
+          type="button"
+          role="tab"
+          aria-selected={value === option.value}
+          onClick={() => onChange(option.value)}
+          className={clsx(
+            "inline-flex h-7 items-center gap-1.5 rounded-md px-3 text-[13px] font-medium transition-colors",
+            value === option.value ? "bg-surface text-ink shadow-thumb" : "text-ink-2 hover:text-ink",
+          )}
+        >
+          {option.label}
+          {option.count !== undefined && <span className="tabular font-normal text-ink-4">{option.count}</span>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+export function Pagination({
+  page,
+  pageSize,
+  total,
+  onPage,
+}: {
+  page: number;
+  pageSize: number;
+  total: number;
+  onPage: (page: number) => void;
+}) {
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
+  const to = Math.min(total, page * pageSize);
+  return (
+    <div className="flex items-center justify-between gap-4 border-t border-line px-5 py-3 text-[13px] text-ink-3">
+      <span className="tabular">
+        {from.toLocaleString()}–{to.toLocaleString()} of {total.toLocaleString()}
+      </span>
+      <div className="flex items-center gap-1">
+        <Button variant="ghost" size="sm" className="px-2" disabled={page <= 1} onClick={() => onPage(page - 1)} aria-label="Previous page">
+          <ChevronLeft className="size-4" />
+        </Button>
+        <span className="tabular px-1">
+          {page} of {pages}
+        </span>
+        <Button variant="ghost" size="sm" className="px-2" disabled={page >= pages} onClick={() => onPage(page + 1)} aria-label="Next page">
+          <ChevronRight className="size-4" />
+        </Button>
+      </div>
+    </div>
+  );
+}
+
 // ------------------------------------------------------------------ Badges
 
 const TONES = {
-  neutral: "bg-canvas text-ink-2 ring-line",
-  muted: "bg-canvas text-ink-3 ring-line",
-  soon: "bg-soon-bg text-soon ring-soon-line",
-  bad: "bg-bad-bg text-bad ring-bad-line",
-  ok: "bg-ok-bg text-ok ring-ok-line",
-  brand: "bg-brand-50 text-brand-700 ring-brand-200",
+  neutral: "bg-fill text-ink-2",
+  muted: "bg-fill text-ink-3",
+  soon: "bg-soon-bg text-soon",
+  bad: "bg-bad-bg text-bad",
+  ok: "bg-ok-bg text-ok",
+  brand: "bg-brand-50 text-brand-700",
 } as const;
 
 export function Badge({
@@ -363,7 +343,7 @@ export function Badge({
   return (
     <span
       className={clsx(
-        "inline-flex h-5 items-center gap-1 rounded-full px-2 text-[12px] font-medium whitespace-nowrap ring-1 ring-inset",
+        "inline-flex h-[22px] items-center gap-1 rounded-full px-2.5 text-[12px] font-medium whitespace-nowrap",
         TONES[tone],
         className,
       )}
@@ -371,18 +351,6 @@ export function Badge({
       {children}
     </span>
   );
-}
-
-export function Dot({ tone }: { tone: keyof typeof TONES }) {
-  const color = {
-    neutral: "bg-ink-4",
-    muted: "bg-ink-4",
-    soon: "bg-soon",
-    bad: "bg-bad",
-    ok: "bg-ok",
-    brand: "bg-brand-600",
-  }[tone];
-  return <span className={clsx("inline-block size-1.5 shrink-0 rounded-full", color)} />;
 }
 
 // ------------------------------------------------------------------ Dialog
@@ -407,40 +375,36 @@ export function Dialog({
   if (!open) return null;
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-4 pt-[8vh]"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto p-5 pt-[10vh]"
       onKeyDown={(event) => {
         if (event.key === "Escape") onClose();
       }}
     >
-      <div className="fixed inset-0 bg-ink/25 backdrop-blur-[1px]" onClick={onClose} aria-hidden />
+      <div className="fixed inset-0 animate-fade-in bg-black/30" onClick={onClose} aria-hidden />
       <div
         role="dialog"
         aria-modal="true"
         aria-labelledby="dialog-title"
-        className={clsx("relative w-full animate-pop-in rounded-xl bg-surface shadow-pop", width)}
+        className={clsx("relative w-full animate-pop-in rounded-2xl bg-surface shadow-pop", width)}
       >
-        <header className="flex items-start justify-between gap-4 px-5 pt-4 pb-3">
+        <header className="flex items-start justify-between gap-4 p-5">
           <div>
-            <h2 id="dialog-title" className="text-[15px] font-semibold">
+            <h2 id="dialog-title" className="text-[17px] leading-[22px] font-semibold">
               {title}
             </h2>
-            {description && <p className="mt-0.5 text-[13px] text-ink-3">{description}</p>}
+            {description && <p className="mt-1 text-[13px] text-ink-3">{description}</p>}
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="-mr-1 rounded p-1 text-ink-3 hover:bg-black/5 hover:text-ink"
+            className="flex size-7 shrink-0 items-center justify-center rounded-full bg-fill text-ink-3 hover:bg-fill-strong hover:text-ink"
             aria-label="Close"
           >
-            <X className="size-4" />
+            <X className="size-3.5" strokeWidth={2.5} />
           </button>
         </header>
-        {children && <div className="px-5 pb-4">{children}</div>}
-        {footer && (
-          <footer className="flex items-center justify-end gap-2 rounded-b-xl border-t border-line/70 bg-subtle px-5 py-3">
-            {footer}
-          </footer>
-        )}
+        {children && <div className="px-5 pb-5">{children}</div>}
+        {footer && <footer className="flex items-center justify-end gap-2 border-t border-line p-5">{footer}</footer>}
       </div>
     </div>
   );
@@ -474,12 +438,10 @@ export function ConfirmDialog({
       width="max-w-md"
       footer={
         <>
-          <Button variant="ghost" onClick={onClose}>
-            Cancel
-          </Button>
+          <Button onClick={onClose}>Cancel</Button>
           <Button
             variant="primary"
-            className={danger ? "bg-bad! hover:bg-[#9a1e14]!" : undefined}
+            className={danger ? "bg-bad! hover:bg-[#b80012]!" : undefined}
             loading={loading}
             onClick={onConfirm}
             autoFocus
@@ -492,14 +454,14 @@ export function ConfirmDialog({
   );
 }
 
-/** Small "label / value" grid used on detail pages. */
+/** Label and value rows, separated by hairlines, as in an iOS grouped list. */
 export function DescriptionList({ items }: { items: { label: string; value: ReactNode }[] }) {
   return (
-    <dl className="grid grid-cols-[120px_1fr] gap-x-4 gap-y-2.5 text-[13px]">
+    <dl className="divide-y divide-line text-[14px]">
       {items.map((item) => (
-        <div key={item.label} className="contents">
-          <dt className="text-ink-3">{item.label}</dt>
-          <dd className="min-w-0 break-words text-ink">{item.value}</dd>
+        <div key={item.label} className="flex items-baseline justify-between gap-4 px-5 py-3">
+          <dt className="shrink-0 text-ink-3">{item.label}</dt>
+          <dd className="min-w-0 text-right break-words text-ink">{item.value}</dd>
         </div>
       ))}
     </dl>

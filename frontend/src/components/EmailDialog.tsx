@@ -18,7 +18,7 @@ export function EmailDialog({ id, onClose }: { id: number | null; onClose: () =>
             <dd>{data.to_email}</dd>
             <dt className="text-ink-3">Invoice</dt>
             <dd>
-              <Link to={`/invoices/${data.invoice_id}`} onClick={onClose} className="font-mono text-[12.5px] hover:underline">
+              <Link to={`/invoices/${data.invoice_id}`} onClick={onClose} className="hover:underline">
                 {data.invoice_number}
               </Link>{" "}
               · {data.client_name}
@@ -49,7 +49,7 @@ export function EmailDialog({ id, onClose }: { id: number | null; onClose: () =>
               </>
             )}
           </dl>
-          <pre className="scrollbar-thin max-h-[50vh] overflow-auto rounded-lg bg-subtle p-4 font-sans text-[13px] leading-6 whitespace-pre-wrap text-ink-2 ring-1 ring-line">
+          <pre className="scrollbar-thin max-h-[50vh] overflow-auto rounded-lg border border-line bg-subtle p-4 font-sans text-[14px] leading-6 whitespace-pre-wrap text-ink-2">
             {data.body}
           </pre>
         </div>

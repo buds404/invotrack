@@ -70,7 +70,7 @@ export function MonthlyChart({ points, currency }: { points: Point[]; currency: 
           const cx = left + group * i + group / 2;
           return (
             <g key={p.month} onMouseEnter={() => setHover(i)}>
-              <rect x={cx - group / 2} y={top} width={group} height={plotH} fill={hover === i ? "rgb(28 27 25 / 0.035)" : "transparent"} />
+              <rect x={cx - group / 2} y={top} width={group} height={plotH} fill={hover === i ? "rgb(0 0 0 / 0.03)" : "transparent"} />
               {SERIES.map((s, si) => {
                 const v = Number(p[s.key]);
                 const h = Math.max(v > 0 ? 2 : 0, (v / max) * plotH);

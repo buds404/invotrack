@@ -105,7 +105,7 @@ function Editor({ template, placeholders }: { template: Template; placeholders: 
               onFocus={() => (lastFocused.current = "body")}
               onChange={(e) => setBody(e.target.value)}
               invalid={!!errors.body}
-              className="font-mono text-[12.5px] leading-[1.6]"
+              className="leading-[1.6]"
             />
           </Field>
           <div>
@@ -117,14 +117,14 @@ function Editor({ template, placeholders }: { template: Template; placeholders: 
                   type="button"
                   title={help}
                   onClick={() => insert(name)}
-                  className="h-6 rounded-md bg-canvas px-2 font-mono text-[11.5px] text-ink-2 ring-1 ring-line ring-inset hover:bg-brand-50 hover:text-brand-800 hover:ring-brand-200"
+                  className="h-7 rounded-full bg-fill px-3 text-ink-2 hover:bg-fill-strong"
                 >
                   {name}
                 </button>
               ))}
             </div>
           </div>
-          <div className="flex items-center justify-between gap-2 border-t border-line/70 pt-4">
+          <div className="flex items-center justify-between gap-2 border-t border-line pt-4">
             <Button
               variant="ghost"
               icon={<RotateCcw className="size-3.5" />}
@@ -158,8 +158,8 @@ function Editor({ template, placeholders }: { template: Template; placeholders: 
           description={preview.data ? `Filled in with invoice ${preview.data.sample_invoice}, as it would read on the day it's sent` : "Loading…"}
         />
         <div className="flex-1 p-5">
-          <div className="overflow-hidden rounded-lg ring-1 ring-line">
-            <div className="space-y-1 border-b border-line bg-subtle px-4 py-3 text-[12.5px]">
+          <div className="overflow-hidden rounded-lg border border-line">
+            <div className="space-y-1 border-b border-line bg-subtle px-5 py-3 text-[13px]">
               <div>
                 <span className="inline-block w-14 text-ink-4">From</span>
                 <span className="text-ink-2">{settings.data?.mail_from}</span>
@@ -170,7 +170,7 @@ function Editor({ template, placeholders }: { template: Template; placeholders: 
               </div>
               <div className="pt-1 text-[14px] font-semibold text-ink">{preview.data?.subject || <Skeleton className="h-4 w-2/3" />}</div>
             </div>
-            <div className={clsx("bg-surface px-4 py-4 text-[13.5px] leading-6 whitespace-pre-wrap text-ink-2", preview.isFetching && "opacity-70")}>
+            <div className={clsx("bg-surface px-5 py-4 text-[14px] leading-6 whitespace-pre-wrap text-ink-2", preview.isFetching && "opacity-70")}>
               {preview.data ? (
                 preview.data.body
               ) : (
@@ -183,7 +183,7 @@ function Editor({ template, placeholders }: { template: Template; placeholders: 
             </div>
           </div>
           {!enabled && (
-            <p className="mt-3 text-[12.5px] text-ink-3">This step is off. Invoices skip it and move on to the next step.</p>
+            <p className="mt-3 text-[13px] text-ink-3">This step is off. Invoices skip it and move on to the next step.</p>
           )}
         </div>
       </Card>
@@ -205,7 +205,7 @@ export function RemindersPage() {
         description="Five steps, each a little firmer than the last. Edit the wording, or turn a step off."
       />
       {s && (
-        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-surface px-5 py-3.5 shadow-card">
+        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-surface px-5 py-4 shadow-card">
           <div className="flex size-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
             <CalendarClock className="size-4" />
           </div>
@@ -221,7 +221,7 @@ export function RemindersPage() {
         </div>
       )}
 
-      <div className="mb-6 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="mb-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
         {data
           ? data.templates.map((t, i) => (
               <button
@@ -230,10 +230,10 @@ export function RemindersPage() {
                 onClick={() => setSelected(t.kind)}
                 aria-pressed={selected === t.kind}
                 className={clsx(
-                  "relative rounded-xl px-4 py-3 text-left transition-shadow",
+                  "relative rounded-xl bg-surface px-5 py-4 text-left transition-colors",
                   selected === t.kind
-                    ? "bg-surface shadow-[0_0_0_1.5px_var(--color-brand-600),0_1px_2px_rgb(28_27_25/0.06)]"
-                    : "bg-surface/70 shadow-card hover:bg-surface",
+                    ? "shadow-[0_0_0_2px_var(--color-brand-600)]"
+                    : "shadow-card hover:bg-subtle",
                 )}
               >
                 <div className="flex items-center justify-between text-[12px] text-ink-4">
@@ -244,7 +244,7 @@ export function RemindersPage() {
                 <div className="text-[12px] text-ink-3">{t.tone}</div>
               </button>
             ))
-          : Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-[74px] rounded-xl" />)}
+          : Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-[84px] rounded-xl" />)}
       </div>
 
       {template && data && <Editor key={template.kind} template={template} placeholders={data.placeholders} />}

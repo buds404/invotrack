@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { Inbox, Mail, MailX, Play } from "lucide-react";
+import { Inbox, Mail, MailX, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
@@ -41,7 +41,7 @@ export function ActivityPage() {
         description="Every reminder that went out, and every daily check."
         actions={
           <Button
-            icon={<Play className="size-3.5" />}
+            icon={<RefreshCw className="size-3.5" />}
             loading={run.isPending}
             onClick={() =>
               run.mutate(undefined, {
@@ -56,7 +56,7 @@ export function ActivityPage() {
       />
       <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
         <Card>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/70 px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
             <Segmented
               value={status}
               onChange={(value) => {
@@ -91,7 +91,7 @@ export function ActivityPage() {
             </EmptyState>
           ) : (
             <>
-              <ul className="divide-y divide-line/70">
+              <ul className="divide-y divide-line">
                 {data.items.map((email) => (
                   <li key={email.id}>
                     <button
@@ -110,9 +110,9 @@ export function ActivityPage() {
                       <span className="min-w-0 flex-1">
                         <span className="flex items-center gap-2">
                           <span className="truncate font-medium">{email.client_name}</span>
-                          <span className="shrink-0 font-mono text-[12px] text-ink-3">{email.invoice_number}</span>
+                          <span className="shrink-0 text-ink-3">{email.invoice_number}</span>
                         </span>
-                        <span className="block truncate text-[12.5px] text-ink-3">{email.subject}</span>
+                        <span className="block truncate text-[13px] text-ink-3">{email.subject}</span>
                       </span>
                       <span className="hidden shrink-0 sm:block">
                         <Badge tone={email.status === "failed" ? "bad" : email.manual ? "neutral" : "brand"}>
@@ -145,9 +145,9 @@ export function ActivityPage() {
           {scheduler.data && scheduler.data.runs.length === 0 ? (
             <p className="px-5 py-6 text-[13px] text-ink-3">The first check runs at the scheduled time, or press Run check now.</p>
           ) : (
-            <ul className="divide-y divide-line/70">
+            <ul className="divide-y divide-line">
               {scheduler.data?.runs.map((r) => (
-                <li key={r.id} className="flex items-center gap-3 px-5 py-2.5 text-[13px]">
+                <li key={r.id} className="flex items-center gap-3 px-5 py-3 text-[13px]">
                   <span className={clsx("size-1.5 shrink-0 rounded-full", r.error || r.failed ? "bg-bad" : "bg-ok")} />
                   <span className="min-w-0 flex-1">
                     <span className="block">{formatDate(r.run_date)}</span>
@@ -163,7 +163,7 @@ export function ActivityPage() {
               ))}
             </ul>
           )}
-          <div className="border-t border-line/70 px-5 py-2.5 text-[12px] text-ink-3">
+          <div className="border-t border-line px-5 py-3 text-[12px] text-ink-3">
             Failed emails are retried at the next check, up to 3 times. <Link to="/settings" className="text-brand-700 hover:underline">Email settings</Link>
           </div>
         </Card>

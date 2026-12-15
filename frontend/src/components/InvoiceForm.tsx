@@ -118,7 +118,7 @@ export function InvoiceForm({
       >
         <Field label="Client" htmlFor="i-client" error={errors.client_id} className="sm:col-span-2">
           {noClients ? (
-            <div className="flex items-center justify-between rounded-md border border-dashed border-line-strong px-3 py-2.5 text-[13px] text-ink-3">
+            <div className="flex items-center justify-between rounded-md border border-dashed border-line-strong px-3 py-3 text-[13px] text-ink-3">
               Add your first client to create an invoice.
               <Button size="sm" icon={<UserPlus className="size-3.5" />} onClick={() => setAddingClient(true)}>
                 New client
@@ -158,7 +158,7 @@ export function InvoiceForm({
             onChange={(e) => set("number", e.target.value)}
             maxLength={60}
             invalid={!!errors.number}
-            className="font-mono text-[12.5px]"
+           
           />
         </Field>
         <Field label="Amount" htmlFor="i-amount" error={errors.amount}>
@@ -206,10 +206,10 @@ export function InvoiceForm({
                 type="button"
                 onClick={() => set("due_date", due)}
                 className={
-                  "h-6 rounded-full px-2.5 text-[12px] font-medium ring-1 ring-inset transition-colors " +
+                  "h-7 rounded-full px-3 text-[13px] font-medium transition-colors " +
                   (values.due_date === due
-                    ? "bg-brand-50 text-brand-700 ring-brand-200"
-                    : "text-ink-2 ring-line hover:bg-black/[0.03]")
+                    ? "bg-brand-600 text-white"
+                    : "bg-fill text-ink-2 hover:bg-fill-strong")
                 }
               >
                 Net {days}
@@ -229,7 +229,7 @@ export function InvoiceForm({
           />
         </Field>
 
-        <div className="flex items-center justify-between gap-4 rounded-lg bg-subtle px-3 py-2.5 ring-1 ring-line sm:col-span-2">
+        <div className="flex items-center justify-between gap-4 rounded-lg bg-subtle px-4 py-3 sm:col-span-2">
           <div>
             <div className="text-[13px] font-medium">Automatic reminders</div>
             <div className="text-[12px] text-ink-3">

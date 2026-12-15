@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { ArrowDown, ArrowUp, ArrowUpDown, BellOff, FileText } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpDown, BellOff } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 
@@ -26,7 +26,7 @@ export function NextReminder({ invoice, today }: { invoice: Invoice; today: stri
   return (
     <span className="text-ink-2" title={`${invoice.next_reminder.label} · ${formatDate(invoice.next_reminder.date)}`}>
       {formatShortDate(invoice.next_reminder.date < today ? today : invoice.next_reminder.date)}
-      <span className="text-ink-4"> · {when}</span>
+      <span className="text-ink-3"> · {when}</span>
     </span>
   );
 }
@@ -88,11 +88,11 @@ export function InvoiceTable({
   hideClient?: boolean;
   empty?: ReactNode;
 }) {
-  const th = "px-4 py-2.5 text-left text-[12px] font-medium text-ink-3 whitespace-nowrap";
+  const th = "px-5 py-3 text-left text-[12px] font-medium text-ink-3 whitespace-nowrap";
   return (
     <div className="scrollbar-thin overflow-x-auto">
-      <table className="w-full min-w-[760px] text-[13px]">
-        <thead className="border-b border-line/70 bg-subtle/60">
+      <table className="w-full min-w-[760px] text-[14px]">
+        <thead className="border-b border-line">
           <tr>
             <th className={clsx(th, "pl-5")}>
               <SortHeader label="Invoice" column="number" state={sort} onSort={onSort} />
@@ -112,11 +112,11 @@ export function InvoiceTable({
             <th className={clsx(th, "pr-5")}>Next reminder</th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-line/70">
+        <tbody className="divide-y divide-line">
           {loading && !invoices
             ? Array.from({ length: 6 }, (_, i) => (
                 <tr key={i}>
-                  <td className="px-5 py-3.5" colSpan={6}>
+                  <td className="px-5 py-3" colSpan={6}>
                     <Skeleton className="h-4 w-full" />
                   </td>
                 </tr>
@@ -124,43 +124,40 @@ export function InvoiceTable({
             : invoices?.map((invoice) => (
                 <tr key={invoice.id} className="group relative transition-colors hover:bg-subtle">
                   <td className="py-3 pr-4 pl-5">
-                    <Link to={`/invoices/${invoice.id}`} className="flex items-center gap-3 after:absolute after:inset-0">
-                      <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-canvas text-ink-3 ring-1 ring-line">
-                        <FileText className="size-4" strokeWidth={1.75} />
-                      </span>
-                      <span className="min-w-0">
-                        <span className="block font-mono text-[12.5px] font-medium text-ink">{invoice.number}</span>
-                        <span className="block max-w-[260px] truncate text-[12px] text-ink-3">
+                    <Link to={`/invoices/${invoice.id}`} className="block min-w-0 after:absolute after:inset-0">
+                      <span className="block min-w-0">
+                        <span className="block font-medium text-ink">{invoice.number}</span>
+                        <span className="block max-w-[280px] truncate text-[13px] text-ink-3">
                           {invoice.description || `Issued ${formatShortDate(invoice.issue_date)}`}
                         </span>
                       </span>
                     </Link>
                   </td>
                   {!hideClient && (
-                    <td className="px-4 py-3">
-                      <div className="max-w-[220px] truncate font-medium text-ink-2">{invoice.client.name}</div>
-                      <div className="max-w-[220px] truncate text-[12px] text-ink-4">{invoice.client.email}</div>
+                    <td className="px-5 py-3">
+                      <div className="max-w-[220px] truncate text-ink">{invoice.client.name}</div>
+                      <div className="max-w-[220px] truncate text-[13px] text-ink-3">{invoice.client.email}</div>
                     </td>
                   )}
-                  <td className="px-4 py-3 whitespace-nowrap">
-                    <div className="text-ink-2">{formatDate(invoice.due_date)}</div>
+                  <td className="px-5 py-3 whitespace-nowrap">
+                    <div className="text-ink">{formatDate(invoice.due_date)}</div>
                     {invoice.status === "paid" && invoice.paid_on ? (
-                      <div className="text-[12px] text-ink-4">Paid {formatShortDate(invoice.paid_on)}</div>
+                      <div className="text-[13px] text-ink-3">Paid {formatShortDate(invoice.paid_on)}</div>
                     ) : invoice.status === "open" ? (
-                      <div className={clsx("text-[12px]", invoice.due_state === "overdue" ? "text-bad" : "text-ink-4")}>
+                      <div className={clsx("text-[13px]", invoice.due_state === "overdue" ? "text-bad" : "text-ink-3")}>
                         {relativeDay(today, invoice.due_date)}
                       </div>
                     ) : null}
                   </td>
-                  <td className="tabular px-4 py-3 text-right font-medium whitespace-nowrap">
+                  <td className="tabular px-5 py-3 text-right font-medium whitespace-nowrap">
                     <span className={clsx(invoice.status === "void" && "text-ink-4 line-through")}>
                       {formatMoney(invoice.amount, currency)}
                     </span>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-5 py-3">
                     <InvoiceStatusBadge invoice={invoice} />
                   </td>
-                  <td className="py-3 pr-5 pl-4 text-[12.5px] whitespace-nowrap">
+                  <td className="py-3 pr-5 pl-4 text-[13px] whitespace-nowrap">
                     <NextReminder invoice={invoice} today={today} />
                   </td>
                 </tr>

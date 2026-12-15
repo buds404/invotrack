@@ -114,7 +114,7 @@ export function ImportPage() {
 
       {done ? (
         <Card className="px-6 py-10 text-center">
-          <div className="mx-auto mb-3 flex size-10 items-center justify-center rounded-full bg-ok-bg text-ok ring-1 ring-ok-line">
+          <div className="mx-auto mb-3 flex size-10 items-center justify-center rounded-full bg-ok-bg text-ok">
             <CheckCircle2 className="size-5" />
           </div>
           <h2 className="text-[16px] font-semibold">Imported {plural(done.imported, "invoice")}</h2>
@@ -166,7 +166,7 @@ export function ImportPage() {
             }
           />
           {preview.invalid > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/70 bg-bad-bg/40 px-5 py-2.5 text-[13px]">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-bad-bg/40 px-5 py-3 text-[13px]">
               <span className="text-ink-2">Rows with problems are skipped. Fix them in your spreadsheet and import them again later.</span>
               <Segmented
                 value={filter}
@@ -180,37 +180,37 @@ export function ImportPage() {
           )}
           <div className="scrollbar-thin max-h-[560px] overflow-auto">
             <table className="w-full min-w-[760px] text-[13px]">
-              <thead className="sticky top-0 z-10 border-b border-line/70 bg-subtle text-left text-[12px] text-ink-3">
+              <thead className="sticky top-0 z-10 border-b border-line bg-subtle text-left text-[12px] text-ink-3">
                 <tr>
-                  <th className="py-2.5 pr-3 pl-5 font-medium">Line</th>
-                  <th className="px-3 py-2.5 font-medium">Invoice</th>
-                  <th className="px-3 py-2.5 font-medium">Client</th>
-                  <th className="px-3 py-2.5 font-medium">Due</th>
-                  <th className="px-3 py-2.5 text-right font-medium">Amount</th>
-                  <th className="py-2.5 pr-5 pl-3 font-medium">Check</th>
+                  <th className="py-3 pr-3 pl-5 font-medium">Line</th>
+                  <th className="px-3 py-3 font-medium">Invoice</th>
+                  <th className="px-3 py-3 font-medium">Client</th>
+                  <th className="px-3 py-3 font-medium">Due</th>
+                  <th className="px-3 py-3 text-right font-medium">Amount</th>
+                  <th className="py-3 pr-5 pl-3 font-medium">Check</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line/70">
+              <tbody className="divide-y divide-line">
                 {rows.map((row) => (
                   <tr key={row.line} className={clsx(row.errors.length && "bg-bad-bg/30")}>
-                    <td className="tabular py-2.5 pr-3 pl-5 text-ink-4">{row.line}</td>
-                    <td className="px-3 py-2.5 font-mono text-[12.5px]">{row.invoice_number || <span className="text-ink-4">–</span>}</td>
-                    <td className="px-3 py-2.5">
+                    <td className="tabular py-3 pr-3 pl-5 text-ink-4">{row.line}</td>
+                    <td className="px-3 py-3 font-medium">{row.invoice_number || <span className="text-ink-4">–</span>}</td>
+                    <td className="px-3 py-3">
                       <div className="flex items-center gap-1.5">
                         <span className="truncate font-medium">{row.client_name || "–"}</span>
                         {row.new_client && <Badge tone="brand">New</Badge>}
                       </div>
                       <div className="truncate text-[12px] text-ink-3">{row.client_email}</div>
                     </td>
-                    <td className="px-3 py-2.5 whitespace-nowrap text-ink-2">{row.due_date}</td>
-                    <td className="tabular px-3 py-2.5 text-right whitespace-nowrap">
+                    <td className="px-3 py-3 whitespace-nowrap text-ink-2">{row.due_date}</td>
+                    <td className="tabular px-3 py-3 text-right whitespace-nowrap">
                       {Number.isFinite(Number(row.amount.replace(/[^0-9.-]/g, ""))) && row.amount
                         ? formatMoney(row.amount.replace(/[^0-9.-]/g, ""), currency)
                         : row.amount}
                     </td>
-                    <td className="py-2.5 pr-5 pl-3">
+                    <td className="py-3 pr-5 pl-3">
                       {row.errors.length ? (
-                        <ul className="space-y-0.5 text-[12.5px] text-bad">
+                        <ul className="space-y-0.5 text-[13px] text-bad">
                           {row.errors.map((e) => (
                             <li key={e} className="flex gap-1.5">
                               <AlertCircle className="mt-0.5 size-3.5 shrink-0" />
@@ -219,7 +219,7 @@ export function ImportPage() {
                           ))}
                         </ul>
                       ) : (
-                        <span className="inline-flex items-center gap-1.5 text-[12.5px] text-ok">
+                        <span className="inline-flex items-center gap-1.5 text-[13px] text-ok">
                           <CheckCircle2 className="size-3.5" /> Ready{row.status !== "open" && ` · ${row.status}`}
                         </span>
                       )}
@@ -250,7 +250,7 @@ export function ImportPage() {
                 dragging ? "border-brand-400 bg-brand-50" : "border-line-strong hover:border-ink-4 hover:bg-subtle",
               )}
             >
-              <div className="mb-3 flex size-11 items-center justify-center rounded-xl bg-surface text-brand-700 shadow-card">
+              <div className="mb-3 flex size-11 items-center justify-center rounded-xl bg-fill text-brand-600">
                 {busy ? <FileSpreadsheet className="size-5 animate-pulse" /> : <UploadCloud className="size-5" />}
               </div>
               <div className="text-[15px] font-medium">{busy ? "Checking your file…" : "Drop a CSV file here, or click to choose"}</div>
@@ -265,7 +265,7 @@ export function ImportPage() {
               />
             </label>
             {error && (
-              <p className="mx-5 mb-5 flex items-start gap-2 rounded-md bg-bad-bg px-3 py-2 text-[13px] text-bad ring-1 ring-bad-line ring-inset" role="alert">
+              <p className="mx-5 mb-5 flex items-start gap-2 rounded-lg bg-bad-bg px-4 py-3 text-[13px] text-bad" role="alert">
                 <AlertCircle className="mt-0.5 size-4 shrink-0" /> {error}
               </p>
             )}
@@ -273,10 +273,10 @@ export function ImportPage() {
           <Card>
             <CardHeader title="Columns" description="Header names are flexible: “Client”, “Customer” and “Company” all work." />
             <table className="w-full text-[13px]">
-              <tbody className="divide-y divide-line/70">
+              <tbody className="divide-y divide-line">
                 {COLUMNS.map(([name, need, example]) => (
                   <tr key={name}>
-                    <td className="py-2 pl-5 font-mono text-[12px]">{name}</td>
+                    <td className="px-5 py-3">{name}</td>
                     <td className="py-2">
                       <Badge tone={need === "Required" ? "brand" : "muted"}>{need}</Badge>
                     </td>
@@ -285,7 +285,7 @@ export function ImportPage() {
                 ))}
               </tbody>
             </table>
-            <p className="border-t border-line/70 px-5 py-3 text-[12px] text-ink-3">
+            <p className="border-t border-line px-5 py-3 text-[12px] text-ink-3">
               Clients are matched by email address. New email addresses create new clients.
             </p>
           </Card>

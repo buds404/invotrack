@@ -53,9 +53,9 @@ const STEP_STYLE: Record<ScheduleStep["state"], { icon: typeof Check; ring: stri
   sent: { icon: Check, ring: "bg-ok text-white", text: "Sent" },
   failed: { icon: X, ring: "bg-bad text-white", text: "Failed" },
   sending: { icon: Clock, ring: "bg-brand-600 text-white", text: "Sending" },
-  due: { icon: BellRing, ring: "bg-brand-600 text-white ring-4 ring-brand-100", text: "Next check" },
-  upcoming: { icon: CircleDashed, ring: "bg-surface text-ink-4 ring-1 ring-line-strong", text: "Scheduled" },
-  skipped: { icon: CircleSlash, ring: "bg-canvas text-ink-4 ring-1 ring-line", text: "Not sent" },
+  due: { icon: BellRing, ring: "bg-brand-600 text-white", text: "Next check" },
+  upcoming: { icon: CircleDashed, ring: "bg-surface text-ink-4 border border-line-strong", text: "Scheduled" },
+  skipped: { icon: CircleSlash, ring: "bg-fill text-ink-4", text: "Not sent" },
 };
 
 function Schedule({ invoice, today }: { invoice: InvoiceDetail; today: string }) {
@@ -74,10 +74,10 @@ function Schedule({ invoice, today }: { invoice: InvoiceDetail; today: string })
             <div className="min-w-0 flex-1 pt-0.5">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                 <span className={clsx("font-medium", step.state === "skipped" && "text-ink-3")}>{step.label}</span>
-                <span className="text-[12px] text-ink-4">{step.tone}</span>
+                <span className="text-[13px] text-ink-4">{step.tone}</span>
                 {!step.enabled && <Badge tone="muted">Turned off</Badge>}
               </div>
-              <div className="mt-0.5 text-[12.5px] text-ink-3">
+              <div className="mt-0.5 text-[13px] text-ink-3">
                 {formatDate(step.date)}
                 {step.state === "sent" && step.sent_at && <> · sent {formatDateTime(step.sent_at)}</>}
                 {step.state === "failed" && <> · will retry at the next check</>}
@@ -87,7 +87,7 @@ function Schedule({ invoice, today }: { invoice: InvoiceDetail; today: string })
                 )}
               </div>
             </div>
-            <span className={clsx("pt-1 text-[12px]", step.state === "failed" ? "text-bad" : "text-ink-4")}>{style.text}</span>
+            <span className={clsx("pt-1 text-[13px]", step.state === "failed" ? "text-bad" : "text-ink-4")}>{style.text}</span>
           </li>
         );
       })}
@@ -202,7 +202,7 @@ export function InvoicePage() {
       <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="font-mono text-[21px] leading-7 font-semibold tracking-[-0.01em]">{invoice.number}</h1>
+            <h1 className=" text-[21px] leading-7 font-semibold tracking-[-0.01em]">{invoice.number}</h1>
             <InvoiceStatusBadge invoice={invoice} />
             {open && invoice.reminders_paused && (
               <Badge tone="muted">
@@ -280,13 +280,13 @@ export function InvoicePage() {
                 {open ? "Reminders appear here as they go out." : "No reminders were sent for this invoice."}
               </EmptyState>
             ) : (
-              <ul className="divide-y divide-line/70">
+              <ul className="divide-y divide-line">
                 {invoice.emails.map((email) => (
                   <li key={email.id}>
                     <button
                       type="button"
                       onClick={() => setEmailId(email.id)}
-                      className="flex w-full items-center gap-3 px-5 py-2.5 text-left hover:bg-subtle"
+                      className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-subtle"
                     >
                       <span
                         className={clsx(
@@ -315,31 +315,29 @@ export function InvoicePage() {
 
         <div className="space-y-6">
           <Card>
-            <div className="px-5 pt-4 pb-1">
+            <div className="border-b border-line px-5 py-4">
               <div className="text-[13px] text-ink-3">Amount</div>
               <div className={clsx("tabular text-[26px] leading-9 font-semibold tracking-[-0.02em]", invoice.status === "void" && "text-ink-4 line-through")}>
                 {formatMoney(invoice.amount, currency)}
               </div>
             </div>
-            <div className="px-5 py-4">
-              <DescriptionList
-                items={[
-                  { label: "Issued", value: formatDate(invoice.issue_date) },
-                  {
-                    label: "Due",
-                    value: (
-                      <>
-                        {formatDate(invoice.due_date)}
-                        {open && <span className={clsx("ml-1", invoice.due_state === "overdue" ? "text-bad" : "text-ink-3")}>({relativeDay(today, invoice.due_date)})</span>}
-                      </>
-                    ),
-                  },
-                  ...(invoice.paid_on ? [{ label: "Paid", value: formatDate(invoice.paid_on) }] : []),
-                  { label: "Reminders sent", value: invoice.reminders_sent },
-                  { label: "Description", value: invoice.description || <span className="text-ink-4">None</span> },
-                ]}
-              />
-            </div>
+            <DescriptionList
+              items={[
+                { label: "Issued", value: formatDate(invoice.issue_date) },
+                {
+                  label: "Due",
+                  value: (
+                    <>
+                      {formatDate(invoice.due_date)}
+                      {open && <span className={clsx("ml-1", invoice.due_state === "overdue" ? "text-bad" : "text-ink-3")}>({relativeDay(today, invoice.due_date)})</span>}
+                    </>
+                  ),
+                },
+                ...(invoice.paid_on ? [{ label: "Paid", value: formatDate(invoice.paid_on) }] : []),
+                { label: "Reminders sent", value: invoice.reminders_sent },
+                { label: "Description", value: invoice.description || <span className="text-ink-4">None</span> },
+              ]}
+            />
           </Card>
           <Card>
             <CardHeader title="Client" />

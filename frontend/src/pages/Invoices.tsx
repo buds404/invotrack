@@ -73,7 +73,7 @@ export function InvoicesPage() {
         }
       />
       <Card>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/70 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
           <Segmented
             value={view}
             onChange={(value) => update({ view: value === "all" ? null : value, sort: null, order: null })}
@@ -125,7 +125,7 @@ export function InvoicesPage() {
               <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onPage={(p) => update({ page: String(p) })} />
             )}
             {data && data.items.length > 1 && (
-              <div className="tabular border-t border-line/70 px-5 py-2 text-right text-[12px] text-ink-3">
+              <div className="tabular border-t border-line px-5 py-2 text-right text-[12px] text-ink-3">
                 Total on this page <span className="font-medium text-ink-2">{formatMoney(pageTotal, currency)}</span>
               </div>
             )}

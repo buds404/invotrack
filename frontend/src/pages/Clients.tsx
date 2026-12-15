@@ -36,7 +36,7 @@ export function ClientsPage() {
         }
       />
       <Card>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line/70 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
           <Segmented
             value={sort}
             onChange={(value) => setParams(value === "name" ? {} : { sort: value }, { replace: true })}
@@ -75,21 +75,21 @@ export function ClientsPage() {
         ) : (
           <div className="scrollbar-thin overflow-x-auto">
             <table className="w-full min-w-[720px] text-[13px]">
-              <thead className="border-b border-line/70 bg-subtle/60 text-left text-[12px] text-ink-3">
+              <thead className="border-b border-line bg-subtle text-left text-[12px] text-ink-3">
                 <tr>
-                  <th className="py-2.5 pr-4 pl-5 font-medium">Client</th>
-                  <th className="px-4 py-2.5 font-medium">Invoices</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Outstanding</th>
-                  <th className="px-4 py-2.5 text-right font-medium">Overdue</th>
-                  <th className="py-2.5 pr-5 pl-4 text-right font-medium">Paid to date</th>
+                  <th className="py-3 pr-4 pl-5 font-medium">Client</th>
+                  <th className="px-5 py-3 font-medium">Invoices</th>
+                  <th className="px-5 py-3 text-right font-medium">Outstanding</th>
+                  <th className="px-5 py-3 text-right font-medium">Overdue</th>
+                  <th className="py-3 pr-5 pl-4 text-right font-medium">Paid to date</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-line/70">
+              <tbody className="divide-y divide-line">
                 {data?.items.map((client) => (
                   <tr key={client.id} className="relative hover:bg-subtle">
                     <td className="py-3 pr-4 pl-5">
                       <Link to={`/clients/${client.id}`} className="flex items-center gap-3 after:absolute after:inset-0">
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[12px] font-semibold text-brand-800 ring-1 ring-brand-100">
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fill-strong text-[12px] font-semibold text-ink-2">
                           {initials(client.name)}
                         </span>
                         <span className="min-w-0">
@@ -101,14 +101,14 @@ export function ClientsPage() {
                         </span>
                       </Link>
                     </td>
-                    <td className="px-4 py-3 text-ink-2">
+                    <td className="px-5 py-3 text-ink-2">
                       {plural(client.invoice_count, "invoice")}
                       {client.open_count > 0 && <span className="text-ink-4"> · {client.open_count} open</span>}
                     </td>
-                    <td className="tabular px-4 py-3 text-right font-medium">
+                    <td className="tabular px-5 py-3 text-right font-medium">
                       {Number(client.outstanding) ? formatMoney(client.outstanding, currency) : <span className="text-ink-4">–</span>}
                     </td>
-                    <td className={clsx("tabular px-4 py-3 text-right", Number(client.overdue_amount) ? "font-medium text-bad" : "text-ink-4")}>
+                    <td className={clsx("tabular px-5 py-3 text-right", Number(client.overdue_amount) ? "font-medium text-bad" : "text-ink-4")}>
                       {Number(client.overdue_amount) ? formatMoney(client.overdue_amount, currency) : "–"}
                     </td>
                     <td className="tabular py-3 pr-5 pl-4 text-right text-ink-2">
