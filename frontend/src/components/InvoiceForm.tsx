@@ -11,7 +11,14 @@ import { useToast } from "./Toast";
 import { Button, Dialog, Field, Input, Select, Switch, Textarea } from "./ui";
 
 const TERMS = [7, 15, 30, 45];
-const CURRENCY_SYMBOL: Record<string, string> = { PHP: "₱", USD: "$", EUR: "€", GBP: "£", JPY: "¥", AUD: "A$" };
+const CURRENCY_SYMBOL: Record<string, string> = {
+  PHP: "₱",
+  USD: "$",
+  EUR: "€",
+  GBP: "£",
+  JPY: "¥",
+  AUD: "A$",
+};
 
 /** "INV-2026-1065" -> "INV-2026-1066", keeping zero padding. */
 export function nextNumber(last: string | undefined): string {
@@ -64,7 +71,11 @@ export function InvoiceForm({
     setValues((v) => ({ ...v, [key]: value }));
 
   const submit = () => {
-    const body = { ...values, number: values.number.trim() || suggested, amount: values.amount.replace(/,/g, "") };
+    const body = {
+      ...values,
+      number: values.number.trim() || suggested,
+      amount: values.amount.replace(/,/g, ""),
+    };
     save.mutate(
       { id: invoice?.id, body },
       {
@@ -95,7 +106,11 @@ export function InvoiceForm({
       open
       onClose={onClose}
       title={invoice ? `Edit invoice ${invoice.number}` : "New invoice"}
-      description={invoice ? "Changing the due date starts a fresh reminder schedule." : "Reminders start automatically from the due date."}
+      description={
+        invoice
+          ? "Changing the due date starts a fresh reminder schedule."
+          : "Reminders start automatically from the due date."
+      }
       width="max-w-xl"
       footer={
         <>
@@ -143,7 +158,11 @@ export function InvoiceForm({
                   </option>
                 ))}
               </Select>
-              <Button icon={<UserPlus className="size-3.5" />} onClick={() => setAddingClient(true)} aria-label="New client">
+              <Button
+                icon={<UserPlus className="size-3.5" />}
+                onClick={() => setAddingClient(true)}
+                aria-label="New client"
+              >
                 New
               </Button>
             </div>
@@ -158,12 +177,13 @@ export function InvoiceForm({
             onChange={(e) => set("number", e.target.value)}
             maxLength={60}
             invalid={!!errors.number}
-           
           />
         </Field>
         <Field label="Amount" htmlFor="i-amount" error={errors.amount}>
           <div className="relative">
-            <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[13px] text-ink-3">{symbol}</span>
+            <span className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-[13px] text-ink-3">
+              {symbol}
+            </span>
             <Input
               id="i-amount"
               inputMode="decimal"
@@ -178,7 +198,13 @@ export function InvoiceForm({
         </Field>
 
         <Field label="Issue date" htmlFor="i-issue" error={errors.issue_date}>
-          <Input id="i-issue" type="date" value={values.issue_date} onChange={(e) => set("issue_date", e.target.value)} required />
+          <Input
+            id="i-issue"
+            type="date"
+            value={values.issue_date}
+            onChange={(e) => set("issue_date", e.target.value)}
+            required
+          />
         </Field>
         <Field
           label="Due date"
@@ -197,7 +223,7 @@ export function InvoiceForm({
           />
         </Field>
         <div className="-mt-2 flex flex-wrap items-center gap-1.5 sm:col-span-2">
-          <span className="label-mono mr-1 text-ink-3">Terms</span>
+          <span className="mr-1 text-[13px] text-ink-3">Terms</span>
           {TERMS.map((days) => {
             const due = addDays(values.issue_date, days);
             return (
@@ -206,10 +232,10 @@ export function InvoiceForm({
                 type="button"
                 onClick={() => set("due_date", due)}
                 className={
-                  "label-mono h-7 border px-2.5 transition-colors " +
+                  "h-7 rounded-lg border px-2.5 text-[13px] font-medium transition-colors " +
                   (values.due_date === due
-                    ? "border-ink bg-ink text-paper"
-                    : "border-line-strong text-ink-2 hover:border-ink hover:text-ink")
+                    ? "border-ink bg-ink text-white"
+                    : "border-line-strong bg-surface text-ink-2 hover:border-ink-4 hover:text-ink")
                 }
               >
                 Net {days}
@@ -233,7 +259,9 @@ export function InvoiceForm({
           <div>
             <div className="text-[13px] font-medium">Automatic reminders</div>
             <div className="text-[12px] text-ink-3">
-              {values.reminders_paused ? "Paused for this invoice" : "3 days before, on the due date, then 7, 14 and 30 days late"}
+              {values.reminders_paused
+                ? "Paused for this invoice"
+                : "3 days before, on the due date, then 7, 14 and 30 days late"}
             </div>
           </div>
           <Switch

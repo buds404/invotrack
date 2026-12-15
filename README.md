@@ -6,7 +6,7 @@ InvoTrack keeps track of the invoices you've sent and follows up on them for you
 
 It's free to run, self-hosted, and starts with one command.
 
-![Dashboard: totals owed, overdue amounts, aging, top late payers and recent reminders](docs/screenshots/dashboard.png)
+![Today: the invoices that need you, with one-click actions, next to what you are owed](docs/screenshots/dashboard.png)
 
 ## What it does
 
@@ -25,7 +25,7 @@ It's free to run, self-hosted, and starts with one command.
 - **Never the same reminder twice.** Each step is sent once per invoice. A unique key in the database enforces this, so even two overlapping runs can't send a duplicate. If InvoTrack was switched off for a while, it sends only the most recent step instead of a burst of old ones.
 - **Editable emails.** Change the wording of any step with a live preview, insert placeholders such as `{{ amount }}` or `{{ days_overdue }}`, or turn a step off.
 - **Stops when you're paid.** Mark an invoice paid (or void) and its reminders stop. You can also pause reminders for a single invoice, or send one by hand.
-- **A dashboard that answers "who owes me what".** Totals outstanding, overdue and collected, an aging breakdown, invoiced vs collected by month, your top late payers, what's coming due, and a log of every email sent.
+- **A "Today" screen that answers "what needs me".** Late and due-today invoices as a to-do list with one-click Mark paid, next to totals owed, late and collected, money collected per month, and the latest reminder emails.
 - **Safe to try.** Out of the box, every email goes to [Mailpit](https://mailpit.axllent.org/), a local test inbox at http://localhost:8025. Nothing reaches a real client until you add a real email account.
 
 ## Screenshots
@@ -54,7 +54,7 @@ The script creates a `.env` file with a random database password (first run only
 
 - Open **http://localhost:8000** and create your account. The first visit sets up the owner account.
 - Open **http://localhost:8025** to see the reminder emails as they're sent.
-- Want something to look at? Load the fictional demo data, then press **Run check now** on the dashboard:
+- Want something to look at? Load the fictional demo data, then press **Run check now** on the Today screen:
 
   ```bash
   docker compose exec app invotrack demo

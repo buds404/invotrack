@@ -27,7 +27,6 @@ export function ClientsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="03 / Billing"
         title="Clients"
         description="Who you bill, what they owe, and how they pay."
         actions={
@@ -40,7 +39,11 @@ export function ClientsPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
           <Segmented
             value={sort}
-            onChange={(value) => setParams(value === "name" ? {} : { sort: value }, { replace: true })}
+            onChange={(value) =>
+              setParams(value === "name" ? {} : { sort: value }, {
+                replace: true,
+              })
+            }
             options={SORTS.map((s) => ({ value: s.value, label: s.label }))}
           />
           <Input
@@ -71,12 +74,14 @@ export function ClientsPage() {
               )
             }
           >
-            {q ? `Nothing matches "${q}".` : "Add clients by hand, or import invoices from a CSV and clients are created for you."}
+            {q
+              ? `Nothing matches "${q}".`
+              : "Add clients by hand, or import invoices from a CSV and clients are created for you."}
           </EmptyState>
         ) : (
           <div className="scrollbar-thin overflow-x-auto">
             <table className="w-full min-w-[720px] text-[13px]">
-              <thead className="label-mono border-b border-line text-left text-ink-3">
+              <thead className="label-caps border-b border-line text-left text-ink-3">
                 <tr>
                   <th className="py-3 pr-4 pl-5 font-medium">Client</th>
                   <th className="px-5 py-3 font-medium">Invoices</th>
@@ -89,8 +94,11 @@ export function ClientsPage() {
                 {data?.items.map((client) => (
                   <tr key={client.id} className="relative hover:bg-subtle">
                     <td className="py-3 pr-4 pl-5">
-                      <Link to={`/clients/${client.id}`} className="flex items-center gap-3 after:absolute after:inset-0">
-                        <span className="flex size-8 shrink-0 items-center justify-center border border-line-strong font-mono text-[11px] font-medium text-ink-2">
+                      <Link
+                        to={`/clients/${client.id}`}
+                        className="flex items-center gap-3 after:absolute after:inset-0"
+                      >
+                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fill-strong text-[12px] font-semibold text-ink-2">
                           {initials(client.name)}
                         </span>
                         <span className="min-w-0">
@@ -107,13 +115,26 @@ export function ClientsPage() {
                       {client.open_count > 0 && <span className="text-ink-4"> · {client.open_count} open</span>}
                     </td>
                     <td className="tabular px-5 py-3 text-right font-medium">
-                      {Number(client.outstanding) ? formatMoney(client.outstanding, currency) : <span className="text-ink-4">–</span>}
+                      {Number(client.outstanding) ? (
+                        formatMoney(client.outstanding, currency)
+                      ) : (
+                        <span className="text-ink-4">–</span>
+                      )}
                     </td>
-                    <td className={clsx("tabular px-5 py-3 text-right", Number(client.overdue_amount) ? "font-medium text-bad" : "text-ink-4")}>
+                    <td
+                      className={clsx(
+                        "tabular px-5 py-3 text-right",
+                        Number(client.overdue_amount) ? "font-medium text-bad" : "text-ink-4",
+                      )}
+                    >
                       {Number(client.overdue_amount) ? formatMoney(client.overdue_amount, currency) : "–"}
                     </td>
                     <td className="tabular py-3 pr-5 pl-4 text-right text-ink-2">
-                      {Number(client.paid_total) ? formatMoney(client.paid_total, currency) : <span className="text-ink-4">–</span>}
+                      {Number(client.paid_total) ? (
+                        formatMoney(client.paid_total, currency)
+                      ) : (
+                        <span className="text-ink-4">–</span>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -136,6 +157,9 @@ export function ClientsPage() {
 }
 
 export function initials(name: string): string {
-  const words = name.replace(/[^\p{L}\p{N} ]/gu, "").split(/\s+/).filter(Boolean);
+  const words = name
+    .replace(/[^\p{L}\p{N} ]/gu, "")
+    .split(/\s+/)
+    .filter(Boolean);
   return ((words[0]?.[0] ?? "?") + (words[1]?.[0] ?? "")).toUpperCase();
 }

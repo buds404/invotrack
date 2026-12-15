@@ -18,7 +18,11 @@ export function LoginPage({ setup, onSignedIn }: { setup: boolean; onSignedIn: (
     setError(null);
     try {
       const state = setup
-        ? await send<AuthState>("POST", "/api/auth/setup", { name, email, password })
+        ? await send<AuthState>("POST", "/api/auth/setup", {
+            name,
+            email,
+            password,
+          })
         : await send<AuthState>("POST", "/api/auth/login", { email, password });
       onSignedIn(state);
     } catch (err) {
@@ -32,8 +36,10 @@ export function LoginPage({ setup, onSignedIn }: { setup: boolean; onSignedIn: (
     <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-5 py-12">
       <div className="w-full max-w-[380px]">
         <div className="mb-8 flex flex-col items-center text-center">
-          <AppIcon className="size-14" />
-          <h1 className="mt-5 text-[32px] leading-[0.95] font-semibold tracking-[-0.05em] uppercase">
+          <span className="inline-flex rounded-2xl bg-rail p-2.5">
+            <AppIcon className="size-10" />
+          </span>
+          <h1 className="mt-5 text-[26px] leading-8 font-semibold tracking-[-0.03em]">
             {setup ? "Set up InvoTrack" : "Sign in to InvoTrack"}
           </h1>
           <p className="mt-1.5 text-[14px] leading-5 text-ink-3">
@@ -43,7 +49,7 @@ export function LoginPage({ setup, onSignedIn }: { setup: boolean; onSignedIn: (
           </p>
         </div>
         <form
-          className="space-y-4 border border-ink bg-surface p-5"
+          className="space-y-4 rounded-2xl border border-line bg-surface p-5"
           onSubmit={(event) => {
             event.preventDefault();
             void submit();
@@ -51,7 +57,15 @@ export function LoginPage({ setup, onSignedIn }: { setup: boolean; onSignedIn: (
         >
           {setup && (
             <Field label="Name" htmlFor="name" error={error?.errors.name}>
-              <Input id="name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" required autoFocus maxLength={120} />
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                autoComplete="name"
+                required
+                autoFocus
+                maxLength={120}
+              />
             </Field>
           )}
           <Field label="Email" htmlFor="email" error={error?.errors.email}>
@@ -67,7 +81,12 @@ export function LoginPage({ setup, onSignedIn }: { setup: boolean; onSignedIn: (
               invalid={!!error?.errors.email}
             />
           </Field>
-          <Field label="Password" htmlFor="password" error={error?.errors.password} hint={setup ? "At least 10 characters" : undefined}>
+          <Field
+            label="Password"
+            htmlFor="password"
+            error={error?.errors.password}
+            hint={setup ? "At least 10 characters" : undefined}
+          >
             <Input
               id="password"
               type="password"

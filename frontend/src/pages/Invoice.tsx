@@ -8,7 +8,6 @@ import {
   CircleSlash,
   Clock,
   Mail,
-  MailX,
   Pencil,
   RotateCcw,
   Send,
@@ -19,29 +18,17 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { EmailDialog } from "../components/EmailDialog";
-import { InvoiceStatusBadge } from "../components/InvoiceBits";
+import { InvoiceStatusBadge, PayDialog } from "../components/InvoiceBits";
 import { InvoiceForm } from "../components/InvoiceForm";
 import { useToast } from "../components/Toast";
-import {
-  Badge,
-  Button,
-  Card,
-  CardHeader,
-  ConfirmDialog,
-  DescriptionList,
-  Dialog,
-  EmptyState,
-  Field,
-  Input,
-  Skeleton,
-  Switch,
-} from "../components/ui";
-import { formatDate, formatDateTime, formatMoney, plural, relativeDay } from "../lib/format";
+import { Badge, Button, Card, CardHeader, ConfirmDialog, EmptyState, Skeleton } from "../components/ui";
+import { formatDate, formatDateTime, formatMoney, formatShortDate, plural, relativeDay } from "../lib/format";
 import {
   useCurrency,
   useDeleteInvoice,
   useInvoice,
   useInvoiceAction,
+  useInvoices,
   useRemindNow,
   useSaveInvoice,
   useSettings,
@@ -53,8 +40,12 @@ const STEP_STYLE: Record<ScheduleStep["state"], { icon: typeof Check; ring: stri
   sent: { icon: Check, ring: "bg-ok text-white", text: "Sent" },
   failed: { icon: X, ring: "bg-bad text-white", text: "Failed" },
   sending: { icon: Clock, ring: "bg-brand-600 text-white", text: "Sending" },
-  due: { icon: BellRing, ring: "bg-brand-600 text-white", text: "Next check" },
-  upcoming: { icon: CircleDashed, ring: "bg-surface text-ink-4 border border-line-strong", text: "Scheduled" },
+  due: { icon: BellRing, ring: "bg-accent text-rail", text: "Next check" },
+  upcoming: {
+    icon: CircleDashed,
+    ring: "bg-surface text-ink-4 border border-line-strong",
+    text: "Scheduled",
+  },
   skipped: { icon: CircleSlash, ring: "bg-fill text-ink-4", text: "Not sent" },
 };
 
@@ -68,7 +59,12 @@ function Schedule({ invoice, today }: { invoice: InvoiceDetail; today: string })
         return (
           <li key={step.kind} className="relative flex gap-3.5 pb-5 last:pb-0">
             {!last && <span className="absolute top-7 bottom-0 left-[13px] w-px bg-line" aria-hidden />}
-            <span className={clsx("relative z-10 flex size-7 shrink-0 items-center justify-center", style.ring)}>
+            <span
+              className={clsx(
+                "relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full",
+                style.ring,
+              )}
+            >
               <Icon className="size-3.5" strokeWidth={2.25} />
             </span>
             <div className="min-w-0 flex-1 pt-0.5">
@@ -82,12 +78,15 @@ function Schedule({ invoice, today }: { invoice: InvoiceDetail; today: string })
                 {step.state === "sent" && step.sent_at && <> · sent {formatDateTime(step.sent_at)}</>}
                 {step.state === "failed" && <> · will retry at the next check</>}
                 {step.state === "due" && <> · goes out at the next check</>}
-                {step.state === "upcoming" && step.enabled && invoice.status === "open" && !invoice.reminders_paused && (
-                  <> · {relativeDay(today, step.date)}</>
-                )}
+                {step.state === "upcoming" &&
+                  step.enabled &&
+                  invoice.status === "open" &&
+                  !invoice.reminders_paused && <> · {relativeDay(today, step.date)}</>}
               </div>
             </div>
-            <span className={clsx("pt-1 text-[13px]", step.state === "failed" ? "text-bad" : "text-ink-4")}>{style.text}</span>
+            <span className={clsx("pt-1 text-[13px]", step.state === "failed" ? "text-bad" : "text-ink-4")}>
+              {style.text}
+            </span>
           </li>
         );
       })}
@@ -95,47 +94,65 @@ function Schedule({ invoice, today }: { invoice: InvoiceDetail; today: string })
   );
 }
 
-function PayDialog({ invoice, today, onClose }: { invoice: InvoiceDetail; today: string; onClose: () => void }) {
-  const [paidOn, setPaidOn] = useState(today);
-  const action = useInvoiceAction();
-  const toast = useToast();
-  const currency = useCurrency();
+function Fact({ label, value, tone }: { label: string; value: string; tone?: "bad" }) {
   return (
-    <Dialog
-      open
-      onClose={onClose}
-      title={`Mark ${invoice.number} as paid`}
-      description={`${formatMoney(invoice.amount, currency)} from ${invoice.client.name}. Reminders stop right away.`}
-      width="max-w-md"
-      footer={
-        <>
-          <Button variant="ghost" onClick={onClose}>
-            Cancel
-          </Button>
-          <Button
-            variant="primary"
-            loading={action.isPending}
-            onClick={() =>
-              action.mutate(
-                { id: invoice.id, action: "pay", paid_on: paidOn },
-                {
-                  onSuccess: () => {
-                    toast(`${invoice.number} marked as paid`);
-                    onClose();
-                  },
-                },
-              )
-            }
-          >
-            Mark as paid
-          </Button>
-        </>
-      }
-    >
-      <Field label="Payment date" htmlFor="paid-on" error={action.error?.message}>
-        <Input id="paid-on" type="date" value={paidOn} max={today} onChange={(e) => setPaidOn(e.target.value)} />
-      </Field>
-    </Dialog>
+    <div className="rounded-xl border border-line bg-surface p-5">
+      <div className="text-[13px] text-ink-3">{label}</div>
+      <div className={clsx("tabular mt-1 text-[17px] font-semibold tracking-[-0.01em]", tone === "bad" && "text-bad")}>
+        {value}
+      </div>
+    </div>
+  );
+}
+
+/** The left column of the split view: open invoices, soonest due first, with this one highlighted. */
+function InvoiceList({ currentId, today, currency }: { currentId: number; today: string; currency: string }) {
+  const { data } = useInvoices({
+    view: "open",
+    sort: "due_date",
+    order: "asc",
+    page_size: 100,
+  });
+  return (
+    <aside className="hidden xl:block">
+      <div className="sticky top-24 overflow-hidden rounded-xl border border-line bg-surface">
+        <div className="flex items-center justify-between border-b border-line px-5 py-3">
+          <span className="text-[14px] font-semibold">Open invoices</span>
+          <Link to="/invoices" className="text-[13px] font-medium text-ink-3 hover:text-ink">
+            View all
+          </Link>
+        </div>
+        <ul className="scrollbar-thin max-h-[calc(100vh-11rem)] divide-y divide-line overflow-y-auto">
+          {data?.items.map((item) => {
+            const active = item.id === currentId;
+            const late = item.due_state === "overdue";
+            return (
+              <li key={item.id}>
+                <Link
+                  to={`/invoices/${item.id}`}
+                  className={clsx(
+                    "flex items-start justify-between gap-3 px-5 py-3 transition-colors",
+                    active ? "bg-accent-bg shadow-[inset_3px_0_0_var(--color-accent)]" : "hover:bg-subtle",
+                  )}
+                  aria-current={active ? "page" : undefined}
+                >
+                  <span className="min-w-0">
+                    <span className="block truncate text-[14px] font-medium">{item.client.name}</span>
+                    <span className={clsx("block truncate text-[12px]", late ? "font-medium text-bad" : "text-ink-3")}>
+                      {item.number} ·{" "}
+                      {late ? `${plural(item.days_overdue, "day")} late` : relativeDay(today, item.due_date)}
+                    </span>
+                  </span>
+                  <span className="tabular shrink-0 text-[14px] font-semibold">
+                    {formatMoney(item.amount, currency, { cents: false })}
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </aside>
   );
 }
 
@@ -176,7 +193,8 @@ export function InvoicePage() {
   }
 
   const open = invoice.status === "open";
-  const current = invoice.schedule.find((s) => s.state === "due") ?? invoice.schedule.filter((s) => s.date <= today).at(-1);
+  const current =
+    invoice.schedule.find((s) => s.state === "due") ?? invoice.schedule.filter((s) => s.date <= today).at(-1);
   const toggleReminders = (on: boolean) =>
     save.mutate(
       {
@@ -191,61 +209,88 @@ export function InvoicePage() {
           reminders_paused: !on,
         },
       },
-      { onSuccess: () => toast(on ? "Reminders turned on" : "Reminders paused for this invoice") },
+      {
+        onSuccess: () => toast(on ? "Reminders turned on" : "Reminders paused for this invoice"),
+      },
     );
 
+  const late = open && invoice.due_state === "overdue";
+  const verb = invoice.status === "paid" ? "paid" : invoice.status === "void" ? "was billed" : "owes";
+  const statusLine =
+    invoice.status === "paid"
+      ? `Paid on ${formatDate(invoice.paid_on)}. No more reminders.`
+      : invoice.status === "void"
+        ? "Void. No reminders are sent."
+        : [
+            invoice.due_state === "overdue"
+              ? `${plural(invoice.days_overdue, "day")} late`
+              : `Due ${relativeDay(today, invoice.due_date)}`,
+            invoice.reminders_paused
+              ? "reminders paused"
+              : invoice.next_reminder
+                ? `next reminder ${formatShortDate(invoice.next_reminder.date < today ? today : invoice.next_reminder.date)}`
+                : "every reminder has been sent",
+          ].join(" · ");
+  const darkButton = "border-0! bg-white/10! text-white! hover:bg-white/20!";
+
   return (
-    <>
-      <Link to="/invoices" className="label-mono mb-5 flex items-center gap-1.5 border-t border-ink pt-3 text-ink-3 hover:text-accent">
-        <ArrowLeft className="size-3.5" /> Invoices
-      </Link>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-3">
-            <h1 className="text-[44px] leading-[0.95] font-semibold tracking-[-0.05em] uppercase">{invoice.number}</h1>
-            <InvoiceStatusBadge invoice={invoice} />
-            {open && invoice.reminders_paused && (
-              <Badge tone="muted">
-                <BellOff className="size-3" /> Reminders paused
-              </Badge>
-            )}
-          </div>
-          <p className="mt-3 text-[15px] text-ink-3">
-            <Link to={`/clients/${invoice.client.id}`} className="font-medium text-ink-2 hover:underline">
-              {invoice.client.name}
-            </Link>{" "}
-            · {formatMoney(invoice.amount, currency)} · due {formatDate(invoice.due_date)}
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {open ? (
-            <>
-              <Button icon={<Send className="size-3.5" />} onClick={() => setDialog("remind")}>
-                Send reminder
-              </Button>
-              <Button icon={<Pencil className="size-3.5" />} onClick={() => setDialog("edit")}>
-                Edit
-              </Button>
-              <Button variant="primary" icon={<Check className="size-3.5" />} onClick={() => setDialog("pay")}>
-                Mark as paid
-              </Button>
-            </>
-          ) : (
-            <Button
-              icon={<RotateCcw className="size-3.5" />}
-              loading={action.isPending}
-              onClick={() =>
-                action.mutate({ id: invoice.id, action: "reopen" }, { onSuccess: () => toast(`${invoice.number} reopened`) })
-              }
-            >
-              Reopen
-            </Button>
+    <div className="grid gap-6 xl:grid-cols-[320px_1fr]">
+      <InvoiceList currentId={invoice.id} today={today} currency={currency} />
+
+      <div className="min-w-0">
+        <Link
+          to="/invoices"
+          className="mb-4 inline-flex items-center gap-1 text-[13px] font-medium text-ink-3 hover:text-ink xl:hidden"
+        >
+          <ArrowLeft className="size-3.5" /> Invoices
+        </Link>
+        <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-3">
+          <span className="font-medium">{invoice.number}</span>
+          <InvoiceStatusBadge invoice={invoice} />
+          {open && invoice.reminders_paused && (
+            <Badge tone="muted">
+              <BellOff className="size-3" /> Reminders paused
+            </Badge>
           )}
         </div>
-      </div>
+        <h1
+          className={clsx(
+            "mt-2 text-[30px] leading-9 font-semibold tracking-[-0.03em]",
+            invoice.status === "void" && "text-ink-3",
+          )}
+        >
+          <Link to={`/clients/${invoice.client.id}`} className="hover:underline">
+            {invoice.client.name}
+          </Link>{" "}
+          {verb} <span className="tabular">{formatMoney(invoice.amount, currency, { cents: false })}</span>
+        </h1>
+        <p className={clsx("mt-1 text-[15px] font-medium", late ? "text-bad" : "text-ink-3")}>{statusLine}</p>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
-        <div className="space-y-6">
+        <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          <Fact label="Issued" value={formatDate(invoice.issue_date)} />
+          <Fact
+            label={invoice.paid_on ? "Paid" : "Due"}
+            value={formatDate(invoice.paid_on ?? invoice.due_date)}
+            tone={late ? "bad" : undefined}
+          />
+          <Fact label="Reminders sent" value={`${invoice.reminders_sent} of ${invoice.schedule.length}`} />
+          <Fact
+            label="Next reminder"
+            value={
+              open && !invoice.reminders_paused && invoice.next_reminder
+                ? formatShortDate(invoice.next_reminder.date < today ? today : invoice.next_reminder.date)
+                : "None"
+            }
+          />
+        </div>
+
+        <div className="mt-6 space-y-6">
+          {invoice.description && (
+            <Card className="p-5 text-[14px]">
+              <div className="label-caps mb-1 text-ink-3">What it's for</div>
+              {invoice.description}
+            </Card>
+          )}
           <Card>
             <CardHeader
               title="Reminder schedule"
@@ -258,14 +303,6 @@ export function InvoicePage() {
                     ? `Paid on ${formatDate(invoice.paid_on)}. No more reminders.`
                     : "Void. No reminders are sent."
               }
-              action={
-                open ? (
-                  <label className="flex items-center gap-2 text-[13px] text-ink-2">
-                    Automatic
-                    <Switch label="Automatic reminders" checked={!invoice.reminders_paused} onChange={toggleReminders} />
-                  </label>
-                ) : undefined
-              }
             />
             <Schedule invoice={invoice} today={today} />
           </Card>
@@ -273,7 +310,9 @@ export function InvoicePage() {
           <Card>
             <CardHeader
               title="Emails"
-              description={invoice.emails.length ? plural(invoice.emails.length, "email") + " for this invoice" : undefined}
+              description={
+                invoice.emails.length ? plural(invoice.emails.length, "email") + " for this invoice" : undefined
+              }
             />
             {invoice.emails.length === 0 ? (
               <EmptyState icon={<Mail className="size-5" />} title="No emails yet" className="py-10">
@@ -290,74 +329,97 @@ export function InvoicePage() {
                     >
                       <span
                         className={clsx(
-                          "flex size-7 shrink-0 items-center justify-center",
-                          email.status === "failed" ? "bg-bad-bg text-bad" : "bg-brand-50 text-brand-700",
+                          "size-2 shrink-0 rounded-full",
+                          email.status === "failed" ? "bg-bad" : "bg-accent",
                         )}
-                      >
-                        {email.status === "failed" ? <MailX className="size-3.5" /> : <Mail className="size-3.5" />}
-                      </span>
+                        aria-hidden
+                      />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{email.subject}</span>
-                        <span className="block truncate text-[12px] text-ink-3">
+                        <span className="block truncate text-[13px] text-ink-3">
                           {STEP_SHORT[email.kind]}
                           {email.manual && " · sent by hand"} · to {email.to_email}
                           {email.error && <span className="text-bad"> · {email.error}</span>}
                         </span>
                       </span>
-                      <span className="shrink-0 text-[12px] text-ink-3">{formatDateTime(email.sent_at ?? email.created_at)}</span>
+                      <span className="shrink-0 text-[13px] text-ink-3">
+                        {formatDateTime(email.sent_at ?? email.created_at)}
+                      </span>
                     </button>
                   </li>
                 ))}
               </ul>
             )}
           </Card>
-        </div>
 
-        <div className="space-y-6">
-          <Card>
-            <div className="border-b border-line px-5 py-4">
-              <div className="label-mono text-ink-3">Amount</div>
-              <div className={clsx("tabular mt-2 text-[34px] leading-[38px] font-semibold tracking-[-0.045em]", invoice.status === "void" && "text-ink-4 line-through")}>
-                {formatMoney(invoice.amount, currency)}
-              </div>
-            </div>
-            <DescriptionList
-              items={[
-                { label: "Issued", value: formatDate(invoice.issue_date) },
-                {
-                  label: "Due",
-                  value: (
-                    <>
-                      {formatDate(invoice.due_date)}
-                      {open && <span className={clsx("ml-1", invoice.due_state === "overdue" ? "text-bad" : "text-ink-3")}>({relativeDay(today, invoice.due_date)})</span>}
-                    </>
-                  ),
-                },
-                ...(invoice.paid_on ? [{ label: "Paid", value: formatDate(invoice.paid_on) }] : []),
-                { label: "Reminders sent", value: invoice.reminders_sent },
-                { label: "Description", value: invoice.description || <span className="text-ink-4">None</span> },
-              ]}
-            />
-          </Card>
-          <Card>
-            <CardHeader title="Client" />
-            <div className="px-5 py-4">
-              <Link to={`/clients/${invoice.client.id}`} className="font-medium hover:underline">
-                {invoice.client.name}
-              </Link>
-              <div className="mt-0.5 text-[13px] break-all text-ink-3">{invoice.client.email}</div>
-            </div>
-          </Card>
           <div className="flex flex-wrap gap-2">
             {open && (
-              <Button variant="ghost" size="sm" icon={<CircleSlash className="size-3.5" />} onClick={() => setDialog("void")}>
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={<CircleSlash className="size-3.5" />}
+                onClick={() => setDialog("void")}
+              >
                 Void invoice
               </Button>
             )}
-            <Button variant="ghost" size="sm" className="text-bad! hover:bg-bad-bg!" icon={<Trash2 className="size-3.5" />} onClick={() => setDialog("delete")}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-bad! hover:bg-bad-bg!"
+              icon={<Trash2 className="size-3.5" />}
+              onClick={() => setDialog("delete")}
+            >
               Delete
             </Button>
           </div>
+        </div>
+
+        <div className="sticky bottom-5 z-20 mt-6 flex flex-wrap items-center gap-2 rounded-xl bg-rail p-3 shadow-pop">
+          {open ? (
+            <>
+              <Button className={darkButton} icon={<Send className="size-3.5" />} onClick={() => setDialog("remind")}>
+                Send reminder now
+              </Button>
+              <Button
+                className={darkButton}
+                icon={invoice.reminders_paused ? <BellRing className="size-3.5" /> : <BellOff className="size-3.5" />}
+                loading={save.isPending}
+                onClick={() => toggleReminders(invoice.reminders_paused)}
+              >
+                {invoice.reminders_paused ? "Resume reminders" : "Pause reminders"}
+              </Button>
+              <Button className={darkButton} icon={<Pencil className="size-3.5" />} onClick={() => setDialog("edit")}>
+                Edit
+              </Button>
+              <Button
+                className="ml-auto border-0! bg-accent! text-rail! hover:bg-[#eaa935]!"
+                icon={<Check className="size-4" />}
+                onClick={() => setDialog("pay")}
+              >
+                Mark as paid
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button className={darkButton} icon={<Pencil className="size-3.5" />} onClick={() => setDialog("edit")}>
+                Edit
+              </Button>
+              <Button
+                className="ml-auto border-0! bg-accent! text-rail! hover:bg-[#eaa935]!"
+                icon={<RotateCcw className="size-3.5" />}
+                loading={action.isPending}
+                onClick={() =>
+                  action.mutate(
+                    { id: invoice.id, action: "reopen" },
+                    { onSuccess: () => toast(`${invoice.number} reopened`) },
+                  )
+                }
+              >
+                Reopen
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -370,8 +432,9 @@ export function InvoicePage() {
         title="Send a reminder now?"
         description={
           <>
-            Sends the <strong className="font-medium text-ink-2">{current ? current.label.toLowerCase() : "friendly"}</strong> email to{" "}
-            {invoice.client.email} right away. The automatic schedule is not affected.
+            Sends the{" "}
+            <strong className="font-medium text-ink-2">{current ? current.label.toLowerCase() : "friendly"}</strong>{" "}
+            email to {invoice.client.email} right away. The automatic schedule is not affected.
           </>
         }
         confirmLabel="Send now"
@@ -383,7 +446,10 @@ export function InvoicePage() {
             {
               onSuccess: (email) => {
                 setDialog(null);
-                toast(email.status === "sent" ? `Reminder sent to ${email.to_email}` : `Not sent: ${email.error}`, email.status === "sent" ? "ok" : "bad");
+                toast(
+                  email.status === "sent" ? `Reminder sent to ${email.to_email}` : `Not sent: ${email.error}`,
+                  email.status === "sent" ? "ok" : "bad",
+                );
               },
               onError: (e) => toast(e.message, "bad"),
             },
@@ -398,7 +464,15 @@ export function InvoicePage() {
         loading={action.isPending}
         onClose={() => setDialog(null)}
         onConfirm={() =>
-          action.mutate({ id: invoice.id, action: "void" }, { onSuccess: () => { setDialog(null); toast(`${invoice.number} voided`); } })
+          action.mutate(
+            { id: invoice.id, action: "void" },
+            {
+              onSuccess: () => {
+                setDialog(null);
+                toast(`${invoice.number} voided`);
+              },
+            },
+          )
         }
       />
       <ConfirmDialog
@@ -419,6 +493,6 @@ export function InvoicePage() {
         }
       />
       <EmailDialog id={emailId} onClose={() => setEmailId(null)} />
-    </>
+    </div>
   );
 }

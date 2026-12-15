@@ -14,8 +14,13 @@ import { initials } from "./Clients";
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "bad" }) {
   return (
     <div className="p-5">
-      <div className="label-mono text-ink-3">{label}</div>
-      <div className={"tabular mt-3 text-[26px] leading-8 font-semibold tracking-[-0.04em] " + (tone === "bad" && Number(value.replace(/[^0-9.]/g, "")) > 0 ? "text-bad" : "")}>
+      <div className="label-caps text-ink-3">{label}</div>
+      <div
+        className={
+          "tabular mt-3 text-[26px] leading-8 font-semibold tracking-[-0.04em] " +
+          (tone === "bad" && Number(value.replace(/[^0-9.]/g, "")) > 0 ? "text-bad" : "")
+        }
+      >
         {value}
       </div>
     </div>
@@ -30,7 +35,12 @@ export function ClientPage() {
   const today = useSettings().data?.today ?? "";
   const newInvoice = useNewInvoice();
   const { data: client, isLoading } = useClient(id);
-  const invoices = useInvoices({ client_id: id, sort: "due_date", order: "desc", page_size: 100 });
+  const invoices = useInvoices({
+    client_id: id,
+    sort: "due_date",
+    order: "desc",
+    page_size: 100,
+  });
   const remove = useDeleteClient();
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -39,23 +49,30 @@ export function ClientPage() {
   if (!client) {
     return (
       <Card>
-        <EmptyState icon={<UserX className="size-5" />} title="Client not found" action={<Button onClick={() => navigate("/clients")}>Back to clients</Button>} />
+        <EmptyState
+          icon={<UserX className="size-5" />}
+          title="Client not found"
+          action={<Button onClick={() => navigate("/clients")}>Back to clients</Button>}
+        />
       </Card>
     );
   }
 
   return (
     <>
-      <Link to="/clients" className="label-mono mb-5 flex items-center gap-1.5 border-t border-ink pt-3 text-ink-3 hover:text-accent">
+      <Link
+        to="/clients"
+        className="mb-4 inline-flex items-center gap-1 text-[13px] font-medium text-ink-3 hover:text-ink"
+      >
         <ArrowLeft className="size-3.5" /> Clients
       </Link>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-end gap-4">
-          <span className="flex size-12 items-center justify-center bg-ink text-[16px] font-semibold text-paper">
+          <span className="flex size-12 items-center justify-center rounded-full bg-ink text-[16px] font-semibold text-white">
             {initials(client.name)}
           </span>
           <div>
-            <h1 className="text-[44px] leading-[0.95] font-semibold tracking-[-0.05em] uppercase">{client.name}</h1>
+            <h1 className="text-[30px] leading-9 font-semibold tracking-[-0.03em]">{client.name}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-ink-3">
               {client.contact_name && <span>{client.contact_name}</span>}
               <span className="inline-flex items-center gap-1">

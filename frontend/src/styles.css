@@ -1,76 +1,79 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
-@import "@fontsource-variable/jetbrains-mono";
 
 /*
-  InvoTrack design tokens: an editorial look, like a printed ledger.
+  InvoTrack design tokens: "Today".
 
-  - Type: Inter for text and big, tightly set headings; a monospace face for small
-    uppercase labels, numbers and controls. No italics anywhere.
-  - Colour: warm paper and near-black ink, plus one signal colour (vermilion) that marks
-    what needs attention: overdue money, the current page, focus. Amber = due soon,
-    green = paid. No gradients.
-  - Shape: square corners and 1px rules instead of shadows. Only round things (avatars,
-    status dots) are round.
-  - Spacing: one 4px scale. Panels use 20px insets, rows 12px vertical / 20px horizontal,
-    and 24px between panels.
+  - Idea: the app is a to-do list for getting paid. A dark charcoal rail holds navigation,
+    and the work area is calm and light so the things that need you stand out.
+  - Type: Inter only. Headings are semibold with tight tracking; numbers use tabular figures.
+    No italics anywhere.
+  - Colour: warm off-white, charcoal ink, and one marigold accent for "you are here" and
+    "needs attention". Red = late, amber text = due soon, green = paid. No gradients.
+  - Shape: rounded cards (14px) and controls (10px), 1px borders, no drop shadows except on
+    floating things (dialogs, toasts).
+  - Spacing: one 4px scale. Cards use 20px insets, rows 12px vertical / 20px horizontal,
+    and 24px between cards.
 */
 @theme {
-  --font-sans: "Inter Variable", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "JetBrains Mono Variable", ui-monospace, Menlo, Consolas, monospace;
+  --font-sans: "Inter Variable", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
 
-  --radius-xs: 0px;
-  --radius-sm: 0px;
-  --radius-md: 0px;
-  --radius-lg: 0px;
-  --radius-xl: 0px;
-  --radius-2xl: 0px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
 
-  --color-canvas: #eeece6;
-  --color-surface: #f7f6f2;
-  --color-subtle: #f2f0eb;
-  --color-fill: rgb(20 20 19 / 0.05);
-  --color-fill-strong: rgb(20 20 19 / 0.09);
-  --color-line: #dcd9d2;
-  --color-line-strong: #c3bfb6;
-  --color-ink: #141413;
-  --color-ink-2: #3a3935;
-  --color-ink-3: #67655f;
-  --color-ink-4: #8f8c85;
-  --color-paper: #f7f6f2;
+  --color-canvas: #f6f6f4;
+  --color-surface: #ffffff;
+  --color-subtle: #fafaf8;
+  --color-fill: rgb(31 34 38 / 0.05);
+  --color-fill-strong: rgb(31 34 38 / 0.09);
+  --color-line: #e6e5e1;
+  --color-line-strong: #d3d2cc;
+  --color-ink: #1f2226;
+  --color-ink-2: #43474d;
+  --color-ink-3: #6c7077;
+  --color-ink-4: #9a9da2;
+  --color-paper: #ffffff;
+  --color-rail: #1f2226;
 
-  /* "brand" is the ink scale: links, primary buttons and selected states are black. */
-  --color-brand-50: rgb(20 20 19 / 0.05);
-  --color-brand-100: rgb(20 20 19 / 0.08);
-  --color-brand-200: rgb(20 20 19 / 0.14);
-  --color-brand-300: #8f8c85;
-  --color-brand-400: #67655f;
-  --color-brand-500: #3a3935;
-  --color-brand-600: #141413;
-  --color-brand-700: #141413;
-  --color-brand-800: #000000;
-  --color-brand-900: #000000;
+  /* "brand" is the charcoal scale: primary buttons, links and selected states. */
+  --color-brand-50: rgb(31 34 38 / 0.05);
+  --color-brand-100: rgb(31 34 38 / 0.08);
+  --color-brand-200: rgb(31 34 38 / 0.14);
+  --color-brand-300: #9a9da2;
+  --color-brand-400: #6c7077;
+  --color-brand-500: #43474d;
+  --color-brand-600: #1f2226;
+  --color-brand-700: #1f2226;
+  --color-brand-800: #121417;
+  --color-brand-900: #0b0c0e;
 
-  --color-accent: #d6431c;
+  /* Marigold: fills and markers only (too light for small text on white). */
+  --color-accent: #e09a1a;
+  --color-accent-bg: #fcf1dd;
+  --color-accent-ink: #8a5600;
 
-  --color-soon: #9a5800;
-  --color-soon-bg: #f6ead6;
-  --color-soon-line: #e2c79c;
-  --color-ok: #2a7346;
-  --color-ok-bg: #e3eee4;
-  --color-ok-line: #b5d2bb;
-  --color-bad: #c8391a;
-  --color-bad-bg: #f8e3dc;
-  --color-bad-line: #ebb6a6;
-  --color-switch-on: #141413;
+  --color-soon: #9a5d00;
+  --color-soon-bg: #fcf1dd;
+  --color-soon-line: #f0d39f;
+  --color-ok: #2f7d4f;
+  --color-ok-bg: #e6f2ea;
+  --color-ok-line: #bcdcc7;
+  --color-bad: #c2372b;
+  --color-bad-bg: #fbe9e6;
+  --color-bad-line: #f1c2bb;
+  --color-switch-on: #2f7d4f;
 
-  /* Chart series (validated pair: colour-blind separation and contrast pass on paper). */
-  --color-series-invoiced: #2563a8;
-  --color-series-collected: #2e8b57;
+  /* Chart series (validated pair: colour-blind separation and contrast pass on white). */
+  --color-series-invoiced: #3f6fb0;
+  --color-series-collected: #c98410;
 
   --shadow-card: 0 0 0 1px var(--color-line);
-  --shadow-pop: 0 0 0 1px var(--color-ink), 0 16px 40px -16px rgb(20 20 19 / 0.35);
-  --shadow-thumb: 0 0 0 1px var(--color-ink);
+  --shadow-pop: 0 24px 48px -16px rgb(31 34 38 / 0.3), 0 0 0 1px rgb(31 34 38 / 0.08);
+  --shadow-thumb: 0 1px 3px rgb(31 34 38 / 0.2);
 
   --animate-fade-in: fade-in 180ms ease-out;
   @keyframes fade-in {
@@ -106,8 +109,7 @@
     letter-spacing: -0.011em;
   }
   ::selection {
-    background: var(--color-accent);
-    color: var(--color-paper);
+    background: var(--color-accent-bg);
   }
   :focus-visible {
     outline: 2px solid var(--color-accent);
@@ -128,13 +130,12 @@
   }
 }
 
-/* Small uppercase monospace label, used for column heads, field labels and metadata. */
-@utility label-mono {
-  font-family: var(--font-mono);
-  font-size: 11px;
+/* Small uppercase label, used for column heads and section labels. */
+@utility label-caps {
+  font-size: 11.5px;
   line-height: 16px;
-  font-weight: 500;
-  letter-spacing: 0.02em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
@@ -148,7 +149,7 @@
 }
 
 .select-chevron {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23141413' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5-5 5 5M7 14l5 5 5-5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236c7077' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5-5 5 5M7 14l5 5 5-5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
   background-size: 12px;

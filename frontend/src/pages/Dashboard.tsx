@@ -1,373 +1,349 @@
 import { clsx } from "clsx";
-import { AlertTriangle, CalendarCheck2, ChevronRight, CircleCheck, Mail, MailX, Plus, RefreshCw } from "lucide-react";
-import type { ReactNode } from "react";
+import { ArrowRight, CircleCheck, Plus, RefreshCw } from "lucide-react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 
-import { InvoiceStatusBadge } from "../components/InvoiceBits";
+import { PayDialog } from "../components/InvoiceBits";
 import { useNewInvoice } from "../components/Layout";
-import { MonthlyChart } from "../components/MonthlyChart";
 import { useToast } from "../components/Toast";
-import { Badge, Button, Card, CardHeader, EmptyState, PageHeader, Skeleton } from "../components/ui";
-import { formatDateTime, formatMoney, formatShortDate, plural, relativeDay, timeAgo } from "../lib/format";
-import { useDashboard, useRunNow } from "../lib/queries";
+import { Button, Card, EmptyState, Segmented, Skeleton } from "../components/ui";
+import { formatDateTime, formatMoney, monthLabel, plural, relativeDay, timeAgo } from "../lib/format";
+import { useDashboard, useInvoices, useRunNow } from "../lib/queries";
 import { STEP_SHORT } from "../lib/status";
-import type { Dashboard } from "../lib/types";
+import type { Dashboard, Invoice } from "../lib/types";
 
-function Metric({
-  label,
-  amount,
+type Queue = "needs" | "late" | "soon";
+
+/** One line that says why an invoice is on the list. */
+function headline(invoice: Invoice, today: string): string {
+  if (invoice.due_state === "overdue") return `${invoice.client.name} is ${plural(invoice.days_overdue, "day")} late`;
+  if (invoice.due_state === "due_today") return `${invoice.client.name} is due today`;
+  return `${invoice.client.name} is due ${relativeDay(today, invoice.due_date)}`;
+}
+
+/** What the reminders have done, or will do, for this invoice. */
+function reminderLine(invoice: Invoice, today: string): string {
+  if (invoice.reminders_paused) return "reminders paused";
+  const sent = invoice.reminders_sent ? `${plural(invoice.reminders_sent, "reminder")} sent` : "no reminders sent yet";
+  if (!invoice.next_reminder) return `${sent} · every step is done`;
+  const when =
+    invoice.next_reminder.date <= today ? "at the next check" : relativeDay(today, invoice.next_reminder.date);
+  return `${sent} · ${invoice.next_reminder.label.toLowerCase()} ${when}`;
+}
+
+function QueueItem({
+  invoice,
+  today,
   currency,
-  hint,
-  to,
-  tone,
+  onPay,
 }: {
-  label: string;
-  amount: string;
+  invoice: Invoice;
+  today: string;
   currency: string;
-  hint: ReactNode;
-  to: string;
-  tone?: "bad" | "soon" | "ok";
+  onPay: () => void;
 }) {
-  const nonzero = Number(amount) > 0;
+  const navigate = useNavigate();
+  const late = invoice.due_state === "overdue";
+  return (
+    <li className="flex items-stretch overflow-hidden rounded-xl border border-line bg-surface">
+      <span className={clsx("w-1.5 shrink-0", late ? "bg-bad" : "bg-accent")} aria-hidden />
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-3 p-5">
+        <Link to={`/invoices/${invoice.id}`} className="min-w-0 flex-1 basis-64">
+          <div className="truncate text-[15px] font-semibold tracking-[-0.01em]">{headline(invoice, today)}</div>
+          <div className="mt-1 truncate text-[13px] text-ink-3">
+            {invoice.number} · {reminderLine(invoice, today)}
+          </div>
+        </Link>
+        <div className="tabular text-[18px] font-semibold tracking-[-0.02em]">
+          {formatMoney(invoice.amount, currency, { cents: false })}
+        </div>
+        <div className="flex gap-2">
+          <Button size="sm" onClick={() => navigate(`/invoices/${invoice.id}`)}>
+            View
+          </Button>
+          <Button size="sm" variant="primary" onClick={onPay}>
+            Mark paid
+          </Button>
+        </div>
+      </div>
+    </li>
+  );
+}
+
+function TodayQueue({ data, title }: { data: Dashboard; title: string }) {
+  const [queue, setQueue] = useState<Queue>("needs");
+  const [paying, setPaying] = useState<Invoice | null>(null);
+  const overdue = useInvoices({
+    view: "overdue",
+    sort: "due_date",
+    order: "asc",
+    page_size: 50,
+  });
+  const soon = useInvoices({
+    view: "due_soon",
+    sort: "due_date",
+    order: "asc",
+    page_size: 50,
+  });
+
+  const late = overdue.data?.items ?? [];
+  const dueSoon = soon.data?.items ?? [];
+  const dueToday = dueSoon.filter((invoice) => invoice.due_state === "due_today");
+  const needs = [...late, ...dueToday];
+  const items = queue === "needs" ? needs : queue === "late" ? late : dueSoon;
+  const loading = overdue.isLoading || soon.isLoading;
+
+  return (
+    <section>
+      <h1 className="text-[30px] leading-9 font-semibold tracking-[-0.03em]">{title}</h1>
+      <p className="mt-1 mb-6 text-[15px] text-ink-3">
+        {loading
+          ? "Checking what needs you…"
+          : needs.length
+            ? `${plural(needs.length, "invoice")} ${needs.length === 1 ? "needs" : "need"} you. Reminders handle the rest on their own.`
+            : "Nothing needs you today. Reminders are on schedule."}
+      </p>
+      <Segmented
+        value={queue}
+        onChange={setQueue}
+        options={[
+          { value: "needs", label: "Needs you", count: needs.length },
+          { value: "late", label: "Late", count: late.length },
+          { value: "soon", label: "Due this week", count: dueSoon.length },
+        ]}
+      />
+      <ul className="mt-4 space-y-3">
+        {loading ? (
+          Array.from({ length: 4 }, (_, i) => <Skeleton key={i} className="h-[84px] rounded-xl" />)
+        ) : items.length ? (
+          items.map((invoice) => (
+            <QueueItem
+              key={invoice.id}
+              invoice={invoice}
+              today={data.today}
+              currency={data.currency}
+              onPay={() => setPaying(invoice)}
+            />
+          ))
+        ) : (
+          <li>
+            <Card>
+              <EmptyState icon={<CircleCheck className="size-5" />} title="You're all caught up">
+                {queue === "soon"
+                  ? "Nothing is due in the next 7 days."
+                  : "Nothing is late or due today. Reminders are on schedule."}
+              </EmptyState>
+            </Card>
+          </li>
+        )}
+      </ul>
+      {paying && <PayDialog invoice={paying} today={data.today} onClose={() => setPaying(null)} />}
+    </section>
+  );
+}
+
+function Row({ label, value, to, tone }: { label: string; value: string; to: string; tone?: "bad" }) {
   return (
     <Link
       to={to}
-      className="group border border-line bg-surface p-5 transition-colors hover:border-ink"
+      className="flex items-center justify-between gap-4 border-t border-line py-3 text-[14px] hover:text-ink"
     >
-      <div className="label-mono text-ink-3">{label}</div>
-      <div
-        className={clsx(
-          "tabular mt-3 truncate text-[34px] leading-[38px] font-semibold tracking-[-0.045em]",
-          tone === "bad" && nonzero && "text-bad",
-        )}
-      >
-        {formatMoney(amount, currency, { cents: false })}
-      </div>
-      <div className="mt-1 flex items-center justify-between text-[13px] text-ink-3">
-        <span>{hint}</span>
-        <ChevronRight className="size-4 text-ink-4 transition-colors group-hover:text-accent" />
-      </div>
+      <span className="text-ink-2">{label}</span>
+      <span className={clsx("tabular font-semibold", tone === "bad" && "text-bad")}>{value}</span>
     </Link>
   );
 }
 
-function OverdueBanner({ data }: { data: Dashboard }) {
-  const navigate = useNavigate();
-  if (!data.overdue.count) return null;
+/** Collected per month as small bars; the current month is marigold. */
+function CollectedBars({ data }: { data: Dashboard }) {
+  const max = Math.max(1, ...data.months.map((m) => Number(m.collected)));
   return (
-    <Card className="mb-6 flex flex-wrap items-center gap-4 p-5">
-      <AlertTriangle className="size-5 shrink-0 text-bad" strokeWidth={2} />
-      <div className="min-w-0 flex-1">
-        <div className="text-[15px] font-semibold">
-          {formatMoney(data.overdue.amount, data.currency)} is overdue across {plural(data.overdue.count, "invoice")}
-        </div>
-        <div className="mt-0.5 text-[13px] text-ink-3">
-          Reminders go out automatically and get firmer at 7, 14 and 30 days. Mark an invoice paid to stop them.
-        </div>
-      </div>
-      <Button onClick={() => navigate("/invoices?view=overdue")}>Review overdue</Button>
-    </Card>
-  );
-}
-
-function Aging({ data }: { data: Dashboard }) {
-  const max = Math.max(1, ...data.aging.map((b) => Number(b.amount)));
-  return (
-    <ul className="space-y-4 p-5">
-      {data.aging.map((bucket, index) => {
-        const value = Number(bucket.amount);
-        return (
-          <li key={bucket.key}>
-            <div className="mb-2 flex items-baseline justify-between gap-3 text-[14px]">
-              <span className="text-ink-2">{bucket.label}</span>
-              <span className="tabular">
-                <span className="font-medium">{formatMoney(bucket.amount, data.currency, { cents: false })}</span>
-                <span className="text-ink-4"> · {bucket.count}</span>
-              </span>
-            </div>
-            <div className="h-2 overflow-hidden bg-fill">
+    <div>
+      <div className="flex h-24 items-end gap-2">
+        {data.months.map((m, i) => {
+          const value = Number(m.collected);
+          const last = i === data.months.length - 1;
+          return (
+            <div
+              key={m.month}
+              className="flex-1"
+              title={`${monthLabel(m.month)}: ${formatMoney(m.collected, data.currency, { cents: false })} collected`}
+            >
               <div
-                className={clsx("h-full", index === 0 ? "bg-ink-4" : index === 1 ? "bg-soon" : "bg-bad")}
-                style={{ width: `${value ? Math.max(2, (value / max) * 100) : 0}%` }}
+                className={clsx("rounded-t-md", last ? "bg-accent" : "bg-line-strong")}
+                style={{
+                  height: `${value ? Math.max(4, (value / max) * 96) : 2}px`,
+                }}
               />
             </div>
-          </li>
-        );
-      })}
-      <li className="label-mono flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-3">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="size-2 bg-ink-4" /> Not yet due
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="size-2 bg-soon" /> Up to 30 days late
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="size-2 bg-bad" /> Over 30 days late
-        </span>
-      </li>
-    </ul>
-  );
-}
-
-function LatePayers({ data }: { data: Dashboard }) {
-  if (!data.late_payers.length) {
-    return (
-      <EmptyState icon={<CircleCheck className="size-5" />} title="Nobody is late" className="py-10">
-        Every client is paying on time.
-      </EmptyState>
-    );
-  }
-  return (
-    <table className="w-full text-[13px]">
-      <thead>
-        <tr className="label-mono text-left text-ink-3">
-          <th className="px-5 py-3 font-medium">Client</th>
-          <th className="py-3 text-right font-medium">Overdue</th>
-          <th className="px-5 py-3 text-right font-medium">Oldest</th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-line border-t border-line">
-        {data.late_payers.map((payer, i) => (
-          <tr key={payer.client_id} className="relative text-[14px] hover:bg-subtle">
-            <td className="px-5 py-3">
-              <Link to={`/clients/${payer.client_id}`} className="flex items-center gap-2.5 after:absolute after:inset-0">
-                <span className="tabular w-4 text-[13px] text-ink-4">{i + 1}</span>
-                <span className="min-w-0">
-                  <span className="block truncate font-medium">{payer.name}</span>
-                  <span className="block text-[12px] text-ink-3">{plural(payer.overdue_count, "invoice")}</span>
-                </span>
-              </Link>
-            </td>
-            <td className="tabular py-3 text-right font-medium text-bad">
-              {formatMoney(payer.overdue_amount, data.currency, { cents: false })}
-            </td>
-            <td className="tabular px-5 py-3 text-right text-ink-2">{payer.oldest_days} days</td>
-          </tr>
+          );
+        })}
+      </div>
+      <div className="mt-2 flex gap-2 text-center text-[11px] text-ink-4">
+        {data.months.map((m) => (
+          <span key={m.month} className="flex-1">
+            {monthLabel(m.month).slice(0, 3)}
+          </span>
         ))}
-      </tbody>
-    </table>
+      </div>
+    </div>
   );
 }
 
-function Upcoming({ data }: { data: Dashboard }) {
-  if (!data.upcoming.length) {
-    return (
-      <EmptyState icon={<CalendarCheck2 className="size-5" />} title="Nothing coming due" className="py-10">
-        Open invoices with a future due date appear here.
-      </EmptyState>
-    );
-  }
+function SidePanel({ data }: { data: Dashboard }) {
+  const run = useRunNow();
+  const toast = useToast();
   return (
-    <ul className="divide-y divide-line">
-      {data.upcoming.map((invoice) => (
-        <li key={invoice.id} className="relative flex items-center gap-3 px-5 py-3 hover:bg-subtle">
-          <div className="w-10 shrink-0 text-center leading-tight">
-            <div className="text-[11px] font-semibold text-bad uppercase">{formatShortDate(invoice.due_date).split(" ")[0]}</div>
-            <div className="tabular text-[18px] font-medium">{formatShortDate(invoice.due_date).split(" ")[1]}</div>
-          </div>
-          <Link to={`/invoices/${invoice.id}`} className="min-w-0 flex-1 after:absolute after:inset-0">
-            <div className="truncate text-[14px] font-medium">{invoice.client.name}</div>
-            <div className="truncate text-[13px] text-ink-3">
-              {invoice.number} · {relativeDay(data.today, invoice.due_date)}
-            </div>
-          </Link>
-          <div className="flex flex-col items-end gap-1">
-            <div className="tabular text-[14px] font-medium">{formatMoney(invoice.amount, data.currency)}</div>
-            <InvoiceStatusBadge invoice={invoice} />
-          </div>
-        </li>
-      ))}
-    </ul>
-  );
-}
+    <aside className="space-y-6">
+      <Card className="p-5">
+        <div className="label-caps text-ink-3">Owed to you</div>
+        <div className="tabular mt-2 text-[36px] leading-10 font-semibold tracking-[-0.04em]">
+          {formatMoney(data.outstanding.amount, data.currency, {
+            cents: false,
+          })}
+        </div>
+        <div className="mt-1 mb-4 text-[13px] text-ink-3">{plural(data.outstanding.count, "open invoice")}</div>
+        <Row
+          label="Late"
+          value={formatMoney(data.overdue.amount, data.currency, {
+            cents: false,
+          })}
+          to="/invoices?view=overdue"
+          tone={Number(data.overdue.amount) ? "bad" : undefined}
+        />
+        <Row
+          label="Due this week"
+          value={formatMoney(data.due_this_week.amount, data.currency, {
+            cents: false,
+          })}
+          to="/invoices?view=due_soon"
+        />
+        <Row
+          label="Collected, last 30 days"
+          value={formatMoney(data.collected_30d.amount, data.currency, {
+            cents: false,
+          })}
+          to="/invoices?view=paid"
+        />
+      </Card>
 
-function RecentEmails({ data }: { data: Dashboard }) {
-  if (!data.recent_emails.length) {
-    return (
-      <EmptyState icon={<Mail className="size-5" />} title="No reminders sent yet" className="py-10">
-        The daily check sends the first reminders 3 days before an invoice is due.
-      </EmptyState>
-    );
-  }
-  return (
-    <ul className="divide-y divide-line">
-      {data.recent_emails.map((email) => (
-        <li key={email.id} className="relative flex items-center gap-3 px-5 py-3 hover:bg-subtle">
-          {email.status === "failed" ? (
-            <MailX className="size-[18px] shrink-0 text-bad" strokeWidth={1.75} />
-          ) : (
-            <Mail className="size-[18px] shrink-0 text-brand-600" strokeWidth={1.75} />
-          )}
-          <Link to={`/invoices/${email.invoice_id}`} className="min-w-0 flex-1 after:absolute after:inset-0">
-            <div className="truncate text-[14px]">
-              <span className="font-medium">{email.client_name}</span>
-              <span className="text-ink-3"> · {STEP_SHORT[email.kind]}</span>
-            </div>
-            <div className="truncate text-[13px] text-ink-3">{email.subject}</div>
-          </Link>
-          <div className="shrink-0 text-right text-[13px] text-ink-3">
-            {email.status === "failed" ? <Badge tone="bad">Failed</Badge> : timeAgo(email.sent_at ?? email.created_at)}
-          </div>
-        </li>
-      ))}
-    </ul>
+      <Card className="p-5">
+        <div className="label-caps mb-4 text-ink-3">Collected per month</div>
+        <CollectedBars data={data} />
+      </Card>
+
+      <Card className="p-5">
+        <div className="label-caps text-ink-3">Reminders</div>
+        <div className="mt-2 text-[15px] font-semibold">
+          {data.next_run_at ? `Next check ${formatDateTime(data.next_run_at)}` : "The daily check is off"}
+        </div>
+        <div className="mt-1 text-[13px] text-ink-3">
+          {data.last_run
+            ? `Last check ${timeAgo(data.last_run.finished_at ?? data.last_run.started_at)}: ${plural(data.last_run.sent, "email")} sent`
+            : "No checks have run yet"}
+        </div>
+        <Button
+          className="mt-4 w-full"
+          icon={<RefreshCw className="size-3.5" />}
+          loading={run.isPending}
+          onClick={() =>
+            run.mutate(undefined, {
+              onSuccess: (r) =>
+                toast(
+                  r.sent || r.failed
+                    ? `Check complete: ${plural(r.sent, "reminder")} sent${r.failed ? `, ${r.failed} failed` : ""}`
+                    : "Check complete: no reminders were due",
+                ),
+              onError: (e) => toast(e.message, "bad"),
+            })
+          }
+        >
+          Run check now
+        </Button>
+        {data.recent_emails.length > 0 && (
+          <ul className="mt-4 border-t border-line pt-1">
+            {data.recent_emails.slice(0, 3).map((email) => (
+              <li key={email.id}>
+                <Link to={`/invoices/${email.invoice_id}`} className="block py-2 text-[13px] hover:text-ink">
+                  <span className="font-medium text-ink">{email.client_name}</span>
+                  <span className={email.status === "failed" ? "text-bad" : "text-ink-3"}>
+                    {" "}
+                    · {email.status === "failed" ? "failed" : (STEP_SHORT[email.kind] ?? "reminder").toLowerCase()}
+                  </span>
+                </Link>
+              </li>
+            ))}
+            <li>
+              <Link
+                to="/activity"
+                className="inline-flex items-center gap-1 py-2 text-[13px] font-semibold text-ink-2 hover:text-ink"
+              >
+                All email activity <ArrowRight className="size-3.5" />
+              </Link>
+            </li>
+          </ul>
+        )}
+      </Card>
+    </aside>
   );
 }
 
 export function DashboardPage() {
   const { data, isLoading } = useDashboard();
   const newInvoice = useNewInvoice();
-  const run = useRunNow();
-  const toast = useToast();
 
-  const todayLabel = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" }).format(new Date());
+  const title = data
+    ? `Today, ${new Intl.DateTimeFormat("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" }).format(new Date(`${data.today}T00:00:00Z`))}`
+    : "Today";
 
-  return (
-    <>
-      <PageHeader
-        eyebrow="01 / Overview"
-        title="Summary"
-        description={todayLabel}
-        actions={
-          <Button
-            icon={<RefreshCw className="size-3.5" />}
-            loading={run.isPending}
-            onClick={() =>
-              run.mutate(undefined, {
-                onSuccess: (r) =>
-                  toast(
-                    r.sent || r.failed
-                      ? `Check complete: ${plural(r.sent, "reminder")} sent${r.failed ? `, ${r.failed} failed` : ""}`
-                      : "Check complete: no reminders were due",
-                  ),
-                onError: (e) => toast(e.message, "bad"),
-              })
-            }
-          >
-            Run check now
-          </Button>
-        }
-      />
-
-      {isLoading || !data ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+  if (isLoading || !data) {
+    return (
+      <div className="grid gap-8 xl:grid-cols-[1fr_340px]">
+        <div className="space-y-3">
+          <Skeleton className="h-9 w-72" />
           {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-[118px] rounded-xl" />
+            <Skeleton key={i} className="h-[84px] rounded-xl" />
           ))}
         </div>
-      ) : data.outstanding.count === 0 && data.collected_30d.count === 0 && data.months.every((m) => Number(m.invoiced) === 0) ? (
-        <Card>
-          <EmptyState
-            icon={<Plus className="size-5" />}
-            title="Add your first invoice"
-            action={
-              <div className="flex gap-2">
-                <Button variant="primary" onClick={() => newInvoice()}>
-                  New invoice
-                </Button>
-                <Link to="/import">
-                  <Button>Import a CSV</Button>
-                </Link>
-              </div>
-            }
-          >
-            Add invoices by hand or import them from a spreadsheet. InvoTrack checks them every morning and sends the
-            reminders for you.
-          </EmptyState>
-        </Card>
-      ) : (
-        <>
-          <OverdueBanner data={data} />
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Metric
-              label="Outstanding"
-              amount={data.outstanding.amount}
-              currency={data.currency}
-              hint={plural(data.outstanding.count, "open invoice")}
-              to="/invoices?view=open"
-            />
-            <Metric
-              label="Overdue"
-              tone="bad"
-              amount={data.overdue.amount}
-              currency={data.currency}
-              hint={data.overdue.count ? plural(data.overdue.count, "invoice") : "Nothing overdue"}
-              to="/invoices?view=overdue"
-            />
-            <Metric
-              label="Due in the next 7 days"
-              tone="soon"
-              amount={data.due_this_week.amount}
-              currency={data.currency}
-              hint={plural(data.due_this_week.count, "invoice")}
-              to="/invoices?view=due_soon"
-            />
-            <Metric
-              label="Collected, last 30 days"
-              tone="ok"
-              amount={data.collected_30d.amount}
-              currency={data.currency}
-              hint={plural(data.collected_30d.count, "payment")}
-              to="/invoices?view=paid"
-            />
-          </div>
+        <Skeleton className="h-[420px] rounded-xl" />
+      </div>
+    );
+  }
 
-          <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_360px]">
-            <Card>
-              <CardHeader title="Invoiced vs collected" description="Last 6 months, by issue date and payment date" />
-              <div className="p-5">
-                <MonthlyChart points={data.months} currency={data.currency} />
-              </div>
-            </Card>
-            <Card>
-              <CardHeader title="Aging" description="Open balances by how late they are" />
-              <Aging data={data} />
-            </Card>
-          </div>
+  if (
+    data.outstanding.count === 0 &&
+    data.collected_30d.count === 0 &&
+    data.months.every((m) => Number(m.invoiced) === 0)
+  ) {
+    return (
+      <Card>
+        <EmptyState
+          icon={<Plus className="size-5" />}
+          title="Add your first invoice"
+          action={
+            <div className="flex gap-2">
+              <Button variant="primary" onClick={() => newInvoice()}>
+                New invoice
+              </Button>
+              <Link to="/import">
+                <Button>Import a CSV</Button>
+              </Link>
+            </div>
+          }
+        >
+          Add invoices by hand or import them from a spreadsheet. InvoTrack checks them every morning and sends the
+          reminders for you.
+        </EmptyState>
+      </Card>
+    );
+  }
 
-          <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <Card>
-              <CardHeader
-                title="Top late payers"
-                action={
-                  <Link to="/clients?sort=overdue" className="text-[14px] text-brand-700 hover:underline">
-                    All clients
-                  </Link>
-                }
-              />
-              <LatePayers data={data} />
-            </Card>
-            <Card>
-              <CardHeader
-                title="Coming due"
-                action={
-                  <Link to="/invoices?view=open" className="text-[14px] text-brand-700 hover:underline">
-                    View all
-                  </Link>
-                }
-              />
-              <Upcoming data={data} />
-            </Card>
-          </div>
-
-          <Card className="mt-6">
-            <CardHeader
-              title="Recent reminders"
-              description={
-                data.last_run
-                  ? `Last check ${formatDateTime(data.last_run.started_at)}: ${plural(data.last_run.sent, "email")} sent`
-                  : "The daily check has not run yet"
-              }
-              action={
-                <Link to="/activity" className="text-[14px] text-brand-700 hover:underline">
-                  Email activity
-                </Link>
-              }
-            />
-            <RecentEmails data={data} />
-          </Card>
-        </>
-      )}
-    </>
+  return (
+    <div className="grid gap-8 xl:grid-cols-[1fr_340px]">
+      <div className="min-w-0">
+        <TodayQueue data={data} title={title} />
+      </div>
+      <SidePanel data={data} />
+    </div>
   );
 }

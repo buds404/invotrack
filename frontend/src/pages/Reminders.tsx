@@ -3,7 +3,18 @@ import { CalendarClock, RotateCcw, Save } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { useToast } from "../components/Toast";
-import { Badge, Button, Card, CardHeader, Field, Input, PageHeader, Skeleton, Switch, Textarea } from "../components/ui";
+import {
+  Badge,
+  Button,
+  Card,
+  CardHeader,
+  Field,
+  Input,
+  PageHeader,
+  Skeleton,
+  Switch,
+  Textarea,
+} from "../components/ui";
 import { ApiError } from "../lib/api";
 import { formatDateTime } from "../lib/format";
 import { usePreview, useResetTemplate, useSaveTemplate, useScheduler, useSettings, useTemplates } from "../lib/queries";
@@ -109,7 +120,7 @@ function Editor({ template, placeholders }: { template: Template; placeholders: 
             />
           </Field>
           <div>
-            <div className="label-mono mb-2 text-ink-3">Insert a placeholder at the cursor</div>
+            <div className="mb-2 text-[13px] text-ink-3">Insert a placeholder at the cursor</div>
             <div className="flex flex-wrap gap-1.5">
               {Object.entries(placeholders).map(([name, help]) => (
                 <button
@@ -117,7 +128,7 @@ function Editor({ template, placeholders }: { template: Template; placeholders: 
                   type="button"
                   title={help}
                   onClick={() => insert(name)}
-                  className="h-7 border border-line-strong px-2.5 font-mono text-[12px] text-ink-2 hover:border-ink hover:text-ink"
+                  className="h-7 rounded-md border border-line-strong bg-surface px-2.5 text-[12px] font-medium text-ink-2 hover:border-ink-4 hover:text-ink"
                 >
                   {name}
                 </button>
@@ -144,7 +155,13 @@ function Editor({ template, placeholders }: { template: Template; placeholders: 
             </Button>
             <div className="flex items-center gap-3">
               {dirty && <span className="text-[12px] text-ink-3">Unsaved changes</span>}
-              <Button variant="primary" type="submit" icon={<Save className="size-3.5" />} disabled={!dirty} loading={save.isPending}>
+              <Button
+                variant="primary"
+                type="submit"
+                icon={<Save className="size-3.5" />}
+                disabled={!dirty}
+                loading={save.isPending}
+              >
                 Save
               </Button>
             </div>
@@ -155,7 +172,11 @@ function Editor({ template, placeholders }: { template: Template; placeholders: 
       <Card className="flex flex-col">
         <CardHeader
           title="Preview"
-          description={preview.data ? `Filled in with invoice ${preview.data.sample_invoice}, as it would read on the day it's sent` : "Loading…"}
+          description={
+            preview.data
+              ? `Filled in with invoice ${preview.data.sample_invoice}, as it would read on the day it's sent`
+              : "Loading…"
+          }
         />
         <div className="flex-1 p-5">
           <div className="overflow-hidden rounded-lg border border-line">
@@ -168,9 +189,16 @@ function Editor({ template, placeholders }: { template: Template; placeholders: 
                 <span className="inline-block w-14 text-ink-4">To</span>
                 <span className="text-ink-2">{preview.data?.to_email}</span>
               </div>
-              <div className="pt-1 text-[14px] font-semibold text-ink">{preview.data?.subject || <Skeleton className="h-4 w-2/3" />}</div>
+              <div className="pt-1 text-[14px] font-semibold text-ink">
+                {preview.data?.subject || <Skeleton className="h-4 w-2/3" />}
+              </div>
             </div>
-            <div className={clsx("bg-surface px-5 py-4 text-[14px] leading-6 whitespace-pre-wrap text-ink-2", preview.isFetching && "opacity-70")}>
+            <div
+              className={clsx(
+                "bg-surface px-5 py-4 text-[14px] leading-6 whitespace-pre-wrap text-ink-2",
+                preview.isFetching && "opacity-70",
+              )}
+            >
               {preview.data ? (
                 preview.data.body
               ) : (
@@ -183,7 +211,9 @@ function Editor({ template, placeholders }: { template: Template; placeholders: 
             </div>
           </div>
           {!enabled && (
-            <p className="mt-3 text-[13px] text-ink-3">This step is off. Invoices skip it and move on to the next step.</p>
+            <p className="mt-3 text-[13px] text-ink-3">
+              This step is off. Invoices skip it and move on to the next step.
+            </p>
           )}
         </div>
       </Card>
@@ -201,13 +231,12 @@ export function RemindersPage() {
   return (
     <>
       <PageHeader
-        eyebrow="05 / Reminders"
         title="Reminder emails"
         description="Five steps, each a little firmer than the last. Edit the wording, or turn a step off."
       />
       {s && (
-        <div className="mb-6 flex flex-wrap items-center gap-3 border border-line bg-surface px-5 py-4">
-          <div className="flex size-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
+        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl border border-line bg-surface px-5 py-4">
+          <div className="flex size-9 items-center justify-center rounded-lg bg-accent-bg text-accent-ink">
             <CalendarClock className="size-4" />
           </div>
           <div className="min-w-0 flex-1 text-[13px]">
@@ -231,15 +260,28 @@ export function RemindersPage() {
                 onClick={() => setSelected(t.kind)}
                 aria-pressed={selected === t.kind}
                 className={clsx(
-                  "relative border bg-surface px-5 py-4 text-left transition-colors",
-                  selected === t.kind ? "border-ink shadow-[inset_0_0_0_1px_var(--color-ink)]" : "border-line hover:border-ink",
+                  "relative rounded-xl border bg-surface px-5 py-4 text-left transition-colors",
+                  selected === t.kind
+                    ? "border-accent shadow-[inset_0_0_0_1px_var(--color-accent)]"
+                    : "border-line hover:border-line-strong",
                 )}
               >
-                <div className="label-mono flex items-center justify-between text-ink-4">
-                  <span className={clsx(selected === t.kind && "text-accent")}>{String(i + 1).padStart(2, "0")}</span>
-                  {!t.enabled ? <Badge tone="muted">Off</Badge> : !t.is_default ? <Badge tone="brand">Edited</Badge> : null}
+                <div className="label-caps flex items-center justify-between text-ink-4">
+                  <span className={clsx(selected === t.kind && "text-accent-ink")}>Step {i + 1}</span>
+                  {!t.enabled ? (
+                    <Badge tone="muted">Off</Badge>
+                  ) : !t.is_default ? (
+                    <Badge tone="brand">Edited</Badge>
+                  ) : null}
                 </div>
-                <div className={clsx("mt-3 text-[17px] leading-6 font-semibold tracking-[-0.03em]", !t.enabled && "text-ink-3")}>{offsetText(t.offset_days)}</div>
+                <div
+                  className={clsx(
+                    "mt-3 text-[17px] leading-6 font-semibold tracking-[-0.03em]",
+                    !t.enabled && "text-ink-3",
+                  )}
+                >
+                  {offsetText(t.offset_days)}
+                </div>
                 <div className="text-[13px] text-ink-3">{t.tone}</div>
               </button>
             ))

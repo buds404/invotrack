@@ -37,7 +37,6 @@ export function ActivityPage() {
   return (
     <>
       <PageHeader
-        eyebrow="06 / Reminders"
         title="Email activity"
         description="Every reminder that went out, and every daily check."
         actions={
@@ -102,7 +101,7 @@ export function ActivityPage() {
                     >
                       <span
                         className={clsx(
-                          "flex size-8 shrink-0 items-center justify-center",
+                          "flex size-8 shrink-0 items-center justify-center rounded-full",
                           email.status === "failed" ? "bg-bad-bg text-bad" : "bg-brand-50 text-brand-700",
                         )}
                       >
@@ -149,7 +148,7 @@ export function ActivityPage() {
             <ul className="divide-y divide-line">
               {scheduler.data?.runs.map((r) => (
                 <li key={r.id} className="flex items-center gap-3 px-5 py-3 text-[13px]">
-                  <span className={clsx("size-1.5 shrink-0", r.error || r.failed ? "bg-bad" : "bg-ok")} />
+                  <span className={clsx("size-1.5 shrink-0 rounded-full", r.error || r.failed ? "bg-bad" : "bg-ok")} />
                   <span className="min-w-0 flex-1">
                     <span className="block">{formatDate(r.run_date)}</span>
                     <span className="block text-[12px] text-ink-3">

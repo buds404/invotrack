@@ -28,11 +28,16 @@ const COLUMNS = [
 async function upload(file: File, dryRun: boolean): Promise<ImportResult> {
   const form = new FormData();
   form.append("file", file, file.name);
-  return api<ImportResult>(`/api/import/invoices?dry_run=${dryRun}`, { method: "POST", body: form });
+  return api<ImportResult>(`/api/import/invoices?dry_run=${dryRun}`, {
+    method: "POST",
+    body: form,
+  });
 }
 
 async function downloadTemplate() {
-  const response = await fetch("/api/import/template.csv", { credentials: "same-origin" });
+  const response = await fetch("/api/import/template.csv", {
+    credentials: "same-origin",
+  });
   const url = URL.createObjectURL(await response.blob());
   const link = document.createElement("a");
   link.href = url;
@@ -58,7 +63,8 @@ export function ImportPage() {
     if (!chosen) return;
     setError(null);
     setDone(null);
-    if (!/\.(csv|txt)$/i.test(chosen.name)) return setError("Choose a .csv file. In Excel or Google Sheets, use File › Download › CSV.");
+    if (!/\.(csv|txt)$/i.test(chosen.name))
+      return setError("Choose a .csv file. In Excel or Google Sheets, use File › Download › CSV.");
     if (chosen.size > MAX_BYTES) return setError("The file is larger than 2 MB. Split it into smaller files.");
     setFile(chosen);
     setBusy(true);
@@ -103,7 +109,6 @@ export function ImportPage() {
   return (
     <>
       <PageHeader
-        eyebrow="04 / Billing"
         title="Import invoices"
         description="Bring in invoices from a spreadsheet. Every row is checked first, and nothing is saved until you confirm."
         actions={
@@ -121,7 +126,9 @@ export function ImportPage() {
           <h2 className="text-[16px] font-semibold">Imported {plural(done.imported, "invoice")}</h2>
           <p className="mt-1 text-[13px] text-ink-3">
             {done.new_clients ? `${plural(done.new_clients, "new client")} created. ` : ""}
-            {done.invalid ? `${plural(done.invalid, "row")} with problems ${done.invalid === 1 ? "was" : "were"} skipped. ` : ""}
+            {done.invalid
+              ? `${plural(done.invalid, "row")} with problems ${done.invalid === 1 ? "was" : "were"} skipped. `
+              : ""}
             Reminders start at the next daily check.
           </p>
           <div className="mt-5 flex justify-center gap-2">
@@ -161,19 +168,27 @@ export function ImportPage() {
                   Choose another file
                 </Button>
                 <Button variant="primary" loading={busy} disabled={preview.valid === 0} onClick={() => void confirm()}>
-                  {preview.invalid ? `Import ${preview.valid} valid rows` : `Import ${plural(preview.valid, "invoice")}`}
+                  {preview.invalid
+                    ? `Import ${preview.valid} valid rows`
+                    : `Import ${plural(preview.valid, "invoice")}`}
                 </Button>
               </div>
             }
           />
           {preview.invalid > 0 && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-bad-bg/40 px-5 py-3 text-[13px]">
-              <span className="text-ink-2">Rows with problems are skipped. Fix them in your spreadsheet and import them again later.</span>
+              <span className="text-ink-2">
+                Rows with problems are skipped. Fix them in your spreadsheet and import them again later.
+              </span>
               <Segmented
                 value={filter}
                 onChange={setFilter}
                 options={[
-                  { value: "errors", label: "Problems", count: preview.invalid },
+                  {
+                    value: "errors",
+                    label: "Problems",
+                    count: preview.invalid,
+                  },
                   { value: "all", label: "All rows", count: preview.total },
                 ]}
               />
@@ -181,7 +196,7 @@ export function ImportPage() {
           )}
           <div className="scrollbar-thin max-h-[560px] overflow-auto">
             <table className="w-full min-w-[760px] text-[13px]">
-              <thead className="label-mono sticky top-0 z-10 border-b border-line bg-surface text-left text-ink-3">
+              <thead className="label-caps sticky top-0 z-10 border-b border-line bg-surface text-left text-ink-3">
                 <tr>
                   <th className="py-3 pr-3 pl-5 font-medium">Line</th>
                   <th className="px-3 py-3 font-medium">Invoice</th>
@@ -195,7 +210,9 @@ export function ImportPage() {
                 {rows.map((row) => (
                   <tr key={row.line} className={clsx(row.errors.length && "bg-bad-bg/30")}>
                     <td className="tabular py-3 pr-3 pl-5 text-ink-4">{row.line}</td>
-                    <td className="px-3 py-3 font-medium">{row.invoice_number || <span className="text-ink-4">–</span>}</td>
+                    <td className="px-3 py-3 font-medium">
+                      {row.invoice_number || <span className="text-ink-4">–</span>}
+                    </td>
                     <td className="px-3 py-3">
                       <div className="flex items-center gap-1.5">
                         <span className="truncate font-medium">{row.client_name || "–"}</span>
@@ -221,7 +238,8 @@ export function ImportPage() {
                         </ul>
                       ) : (
                         <span className="inline-flex items-center gap-1.5 text-[13px] text-ok">
-                          <CheckCircle2 className="size-3.5" /> Ready{row.status !== "open" && ` · ${row.status}`}
+                          <CheckCircle2 className="size-3.5" /> Ready
+                          {row.status !== "open" && ` · ${row.status}`}
                         </span>
                       )}
                     </td>
@@ -254,8 +272,12 @@ export function ImportPage() {
               <div className="mb-3 flex size-11 items-center justify-center rounded-xl bg-fill text-brand-600">
                 {busy ? <FileSpreadsheet className="size-5 animate-pulse" /> : <UploadCloud className="size-5" />}
               </div>
-              <div className="text-[15px] font-medium">{busy ? "Checking your file…" : "Drop a CSV file here, or click to choose"}</div>
-              <div className="mt-1 text-[13px] text-ink-3">Up to 2 MB and 5,000 rows. Excel and Google Sheets can save as CSV.</div>
+              <div className="text-[15px] font-medium">
+                {busy ? "Checking your file…" : "Drop a CSV file here, or click to choose"}
+              </div>
+              <div className="mt-1 text-[13px] text-ink-3">
+                Up to 2 MB and 5,000 rows. Excel and Google Sheets can save as CSV.
+              </div>
               <input
                 ref={input}
                 id="csv-file"
@@ -266,13 +288,19 @@ export function ImportPage() {
               />
             </label>
             {error && (
-              <p className="mx-5 mb-5 flex items-start gap-2 rounded-lg bg-bad-bg px-4 py-3 text-[13px] text-bad" role="alert">
+              <p
+                className="mx-5 mb-5 flex items-start gap-2 rounded-lg bg-bad-bg px-4 py-3 text-[13px] text-bad"
+                role="alert"
+              >
                 <AlertCircle className="mt-0.5 size-4 shrink-0" /> {error}
               </p>
             )}
           </Card>
           <Card>
-            <CardHeader title="Columns" description="Header names are flexible: “Client”, “Customer” and “Company” all work." />
+            <CardHeader
+              title="Columns"
+              description="Header names are flexible: “Client”, “Customer” and “Company” all work."
+            />
             <table className="w-full text-[13px]">
               <tbody className="divide-y divide-line">
                 {COLUMNS.map(([name, need, example]) => (

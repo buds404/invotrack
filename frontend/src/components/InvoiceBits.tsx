@@ -1,12 +1,15 @@
 import { clsx } from "clsx";
 import { ArrowDown, ArrowUp, ArrowUpDown, BellOff } from "lucide-react";
 import type { ReactNode } from "react";
+import { useState } from "react";
 import { Link } from "react-router";
 
 import { formatDate, formatMoney, formatShortDate, relativeDay } from "../lib/format";
+import { useCurrency, useInvoiceAction } from "../lib/queries";
 import { invoiceStatus } from "../lib/status";
 import type { Invoice } from "../lib/types";
-import { Badge, Skeleton } from "./ui";
+import { useToast } from "./Toast";
+import { Badge, Button, Dialog, Field, Input, Skeleton } from "./ui";
 
 export function InvoiceStatusBadge({ invoice }: { invoice: Pick<Invoice, "status" | "due_state" | "days_overdue"> }) {
   const info = invoiceStatus(invoice);
@@ -55,9 +58,14 @@ function SortHeader({
   return (
     <button
       type="button"
-      onClick={() => onSort({ sort: column, order: active && state.order === "asc" ? "desc" : "asc" })}
+      onClick={() =>
+        onSort({
+          sort: column,
+          order: active && state.order === "asc" ? "desc" : "asc",
+        })
+      }
       className={clsx(
-        "group inline-flex items-center gap-1 uppercase hover:text-ink",
+        "group inline-flex items-center gap-1 uppercase tracking-[inherit] hover:text-ink",
         active && "text-ink",
         align === "right" && "flex-row-reverse",
       )}
@@ -88,7 +96,7 @@ export function InvoiceTable({
   hideClient?: boolean;
   empty?: ReactNode;
 }) {
-  const th = "label-mono px-5 py-3 text-left text-ink-3 whitespace-nowrap";
+  const th = "label-caps px-5 py-3 text-left text-ink-3 whitespace-nowrap";
   return (
     <div className="scrollbar-thin overflow-x-auto">
       <table className="w-full min-w-[760px] text-[14px]">
@@ -166,5 +174,50 @@ export function InvoiceTable({
       </table>
       {invoices && invoices.length === 0 && empty}
     </div>
+  );
+}
+
+/** Asks for the payment date, then marks the invoice paid. Reminders stop right away. */
+export function PayDialog({ invoice, today, onClose }: { invoice: Invoice; today: string; onClose: () => void }) {
+  const [paidOn, setPaidOn] = useState(today);
+  const action = useInvoiceAction();
+  const toast = useToast();
+  const currency = useCurrency();
+  return (
+    <Dialog
+      open
+      onClose={onClose}
+      title={`Mark ${invoice.number} as paid`}
+      description={`${formatMoney(invoice.amount, currency)} from ${invoice.client.name}. Reminders stop right away.`}
+      width="max-w-md"
+      footer={
+        <>
+          <Button variant="ghost" onClick={onClose}>
+            Cancel
+          </Button>
+          <Button
+            variant="primary"
+            loading={action.isPending}
+            onClick={() =>
+              action.mutate(
+                { id: invoice.id, action: "pay", paid_on: paidOn },
+                {
+                  onSuccess: () => {
+                    toast(`${invoice.number} marked as paid`);
+                    onClose();
+                  },
+                },
+              )
+            }
+          >
+            Mark as paid
+          </Button>
+        </>
+      }
+    >
+      <Field label="Payment date" htmlFor="paid-on" error={action.error?.message}>
+        <Input id="paid-on" type="date" value={paidOn} max={today} onChange={(e) => setPaidOn(e.target.value)} />
+      </Field>
+    </Dialog>
   );
 }

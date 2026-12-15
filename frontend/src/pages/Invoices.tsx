@@ -36,7 +36,13 @@ export function InvoicesPage() {
   const currency = useCurrency();
   const today = useSettings().data?.today ?? "";
   const newInvoice = useNewInvoice();
-  const { data, isLoading } = useInvoices({ view, q, page, page_size: PAGE_SIZE, ...sort });
+  const { data, isLoading } = useInvoices({
+    view,
+    q,
+    page,
+    page_size: PAGE_SIZE,
+    ...sort,
+  });
 
   const update = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
@@ -62,7 +68,6 @@ export function InvoicesPage() {
   return (
     <>
       <PageHeader
-        eyebrow="02 / Billing"
         title="Invoices"
         description="Every invoice, where it stands, and when its next reminder goes out."
         actions={
@@ -77,7 +82,13 @@ export function InvoicesPage() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
           <Segmented
             value={view}
-            onChange={(value) => update({ view: value === "all" ? null : value, sort: null, order: null })}
+            onChange={(value) =>
+              update({
+                view: value === "all" ? null : value,
+                sort: null,
+                order: null,
+              })
+            }
             options={VIEWS.map((v) => ({ ...v, count: data?.counts[v.value] }))}
           />
           <Input
@@ -123,7 +134,12 @@ export function InvoicesPage() {
               }
             />
             {data && data.total > 0 && (
-              <Pagination page={page} pageSize={PAGE_SIZE} total={data.total} onPage={(p) => update({ page: String(p) })} />
+              <Pagination
+                page={page}
+                pageSize={PAGE_SIZE}
+                total={data.total}
+                onPage={(p) => update({ page: String(p) })}
+              />
             )}
             {data && data.items.length > 1 && (
               <div className="tabular border-t border-line px-5 py-2 text-right text-[12px] text-ink-3">
