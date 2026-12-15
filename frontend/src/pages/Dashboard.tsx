@@ -32,12 +32,12 @@ function Metric({
   return (
     <Link
       to={to}
-      className="group rounded-xl bg-surface p-5 shadow-card transition-colors hover:bg-subtle"
+      className="group border border-line bg-surface p-5 transition-colors hover:border-ink"
     >
-      <div className="text-[13px] font-medium text-ink-3">{label}</div>
+      <div className="label-mono text-ink-3">{label}</div>
       <div
         className={clsx(
-          "tabular mt-1 truncate text-[28px] leading-[34px] font-semibold tracking-[-0.025em]",
+          "tabular mt-3 truncate text-[34px] leading-[38px] font-semibold tracking-[-0.045em]",
           tone === "bad" && nonzero && "text-bad",
         )}
       >
@@ -45,7 +45,7 @@ function Metric({
       </div>
       <div className="mt-1 flex items-center justify-between text-[13px] text-ink-3">
         <span>{hint}</span>
-        <ChevronRight className="size-4 text-ink-4" />
+        <ChevronRight className="size-4 text-ink-4 transition-colors group-hover:text-accent" />
       </div>
     </Link>
   );
@@ -85,24 +85,24 @@ function Aging({ data }: { data: Dashboard }) {
                 <span className="text-ink-4"> · {bucket.count}</span>
               </span>
             </div>
-            <div className="h-1.5 overflow-hidden rounded-full bg-fill">
+            <div className="h-2 overflow-hidden bg-fill">
               <div
-                className={clsx("h-full rounded-full", index === 0 ? "bg-ink-4" : index === 1 ? "bg-[#ff9500]" : "bg-[#ff3b30]")}
+                className={clsx("h-full", index === 0 ? "bg-ink-4" : index === 1 ? "bg-soon" : "bg-bad")}
                 style={{ width: `${value ? Math.max(2, (value / max) * 100) : 0}%` }}
               />
             </div>
           </li>
         );
       })}
-      <li className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-ink-3">
+      <li className="label-mono flex flex-wrap items-center gap-x-4 gap-y-1 text-ink-3">
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-ink-4" /> Not yet due
+          <span className="size-2 bg-ink-4" /> Not yet due
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-[#ff9500]" /> Up to 30 days late
+          <span className="size-2 bg-soon" /> Up to 30 days late
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-2 rounded-full bg-[#ff3b30]" /> Over 30 days late
+          <span className="size-2 bg-bad" /> Over 30 days late
         </span>
       </li>
     </ul>
@@ -120,7 +120,7 @@ function LatePayers({ data }: { data: Dashboard }) {
   return (
     <table className="w-full text-[13px]">
       <thead>
-        <tr className="text-left text-[12px] text-ink-3">
+        <tr className="label-mono text-left text-ink-3">
           <th className="px-5 py-3 font-medium">Client</th>
           <th className="py-3 text-right font-medium">Overdue</th>
           <th className="px-5 py-3 text-right font-medium">Oldest</th>
@@ -225,6 +225,7 @@ export function DashboardPage() {
   return (
     <>
       <PageHeader
+        eyebrow="01 / Overview"
         title="Summary"
         description={todayLabel}
         actions={

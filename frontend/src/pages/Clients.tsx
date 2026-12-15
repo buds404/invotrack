@@ -27,6 +27,7 @@ export function ClientsPage() {
   return (
     <>
       <PageHeader
+        eyebrow="03 / Billing"
         title="Clients"
         description="Who you bill, what they owe, and how they pay."
         actions={
@@ -75,7 +76,7 @@ export function ClientsPage() {
         ) : (
           <div className="scrollbar-thin overflow-x-auto">
             <table className="w-full min-w-[720px] text-[13px]">
-              <thead className="border-b border-line bg-subtle text-left text-[12px] text-ink-3">
+              <thead className="label-mono border-b border-line text-left text-ink-3">
                 <tr>
                   <th className="py-3 pr-4 pl-5 font-medium">Client</th>
                   <th className="px-5 py-3 font-medium">Invoices</th>
@@ -89,7 +90,7 @@ export function ClientsPage() {
                   <tr key={client.id} className="relative hover:bg-subtle">
                     <td className="py-3 pr-4 pl-5">
                       <Link to={`/clients/${client.id}`} className="flex items-center gap-3 after:absolute after:inset-0">
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fill-strong text-[12px] font-semibold text-ink-2">
+                        <span className="flex size-8 shrink-0 items-center justify-center border border-line-strong font-mono text-[11px] font-medium text-ink-2">
                           {initials(client.name)}
                         </span>
                         <span className="min-w-0">

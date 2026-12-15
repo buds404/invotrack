@@ -57,7 +57,7 @@ function SortHeader({
       type="button"
       onClick={() => onSort({ sort: column, order: active && state.order === "asc" ? "desc" : "asc" })}
       className={clsx(
-        "group inline-flex items-center gap-1 hover:text-ink",
+        "group inline-flex items-center gap-1 uppercase hover:text-ink",
         active && "text-ink",
         align === "right" && "flex-row-reverse",
       )}
@@ -88,7 +88,7 @@ export function InvoiceTable({
   hideClient?: boolean;
   empty?: ReactNode;
 }) {
-  const th = "px-5 py-3 text-left text-[12px] font-medium text-ink-3 whitespace-nowrap";
+  const th = "label-mono px-5 py-3 text-left text-ink-3 whitespace-nowrap";
   return (
     <div className="scrollbar-thin overflow-x-auto">
       <table className="w-full min-w-[760px] text-[14px]">

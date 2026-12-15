@@ -9,6 +9,9 @@ export default defineConfig({
     outDir: "../src/invotrack/web/static/app",
     emptyOutDir: true,
     sourcemap: false,
+    // Never inline fonts or images as data: URLs. The app's Content-Security-Policy only
+    // allows files served from its own origin, so inlined assets would be blocked.
+    assetsInlineLimit: 0,
   },
   server: {
     // `npm run dev` talks to the API started with `invotrack serve`.

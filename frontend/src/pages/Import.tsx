@@ -103,6 +103,7 @@ export function ImportPage() {
   return (
     <>
       <PageHeader
+        eyebrow="04 / Billing"
         title="Import invoices"
         description="Bring in invoices from a spreadsheet. Every row is checked first, and nothing is saved until you confirm."
         actions={
@@ -114,7 +115,7 @@ export function ImportPage() {
 
       {done ? (
         <Card className="px-6 py-10 text-center">
-          <div className="mx-auto mb-3 flex size-10 items-center justify-center rounded-full bg-ok-bg text-ok">
+          <div className="mx-auto mb-3 flex size-10 items-center justify-center border border-ok-line bg-ok-bg text-ok">
             <CheckCircle2 className="size-5" />
           </div>
           <h2 className="text-[16px] font-semibold">Imported {plural(done.imported, "invoice")}</h2>
@@ -180,7 +181,7 @@ export function ImportPage() {
           )}
           <div className="scrollbar-thin max-h-[560px] overflow-auto">
             <table className="w-full min-w-[760px] text-[13px]">
-              <thead className="sticky top-0 z-10 border-b border-line bg-subtle text-left text-[12px] text-ink-3">
+              <thead className="label-mono sticky top-0 z-10 border-b border-line bg-surface text-left text-ink-3">
                 <tr>
                   <th className="py-3 pr-3 pl-5 font-medium">Line</th>
                   <th className="px-3 py-3 font-medium">Invoice</th>

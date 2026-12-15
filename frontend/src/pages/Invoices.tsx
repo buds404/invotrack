@@ -62,6 +62,7 @@ export function InvoicesPage() {
   return (
     <>
       <PageHeader
+        eyebrow="02 / Billing"
         title="Invoices"
         description="Every invoice, where it stands, and when its next reminder goes out."
         actions={

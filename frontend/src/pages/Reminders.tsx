@@ -109,7 +109,7 @@ function Editor({ template, placeholders }: { template: Template; placeholders: 
             />
           </Field>
           <div>
-            <div className="mb-1.5 text-[12px] text-ink-3">Insert a placeholder at the cursor</div>
+            <div className="label-mono mb-2 text-ink-3">Insert a placeholder at the cursor</div>
             <div className="flex flex-wrap gap-1.5">
               {Object.entries(placeholders).map(([name, help]) => (
                 <button
@@ -117,7 +117,7 @@ function Editor({ template, placeholders }: { template: Template; placeholders: 
                   type="button"
                   title={help}
                   onClick={() => insert(name)}
-                  className="h-7 rounded-full bg-fill px-3 text-ink-2 hover:bg-fill-strong"
+                  className="h-7 border border-line-strong px-2.5 font-mono text-[12px] text-ink-2 hover:border-ink hover:text-ink"
                 >
                   {name}
                 </button>
@@ -201,11 +201,12 @@ export function RemindersPage() {
   return (
     <>
       <PageHeader
+        eyebrow="05 / Reminders"
         title="Reminder emails"
         description="Five steps, each a little firmer than the last. Edit the wording, or turn a step off."
       />
       {s && (
-        <div className="mb-6 flex flex-wrap items-center gap-3 rounded-xl bg-surface px-5 py-4 shadow-card">
+        <div className="mb-6 flex flex-wrap items-center gap-3 border border-line bg-surface px-5 py-4">
           <div className="flex size-8 items-center justify-center rounded-lg bg-brand-50 text-brand-700">
             <CalendarClock className="size-4" />
           </div>
@@ -230,21 +231,19 @@ export function RemindersPage() {
                 onClick={() => setSelected(t.kind)}
                 aria-pressed={selected === t.kind}
                 className={clsx(
-                  "relative rounded-xl bg-surface px-5 py-4 text-left transition-colors",
-                  selected === t.kind
-                    ? "shadow-[0_0_0_2px_var(--color-brand-600)]"
-                    : "shadow-card hover:bg-subtle",
+                  "relative border bg-surface px-5 py-4 text-left transition-colors",
+                  selected === t.kind ? "border-ink shadow-[inset_0_0_0_1px_var(--color-ink)]" : "border-line hover:border-ink",
                 )}
               >
-                <div className="flex items-center justify-between text-[12px] text-ink-4">
-                  <span>Step {i + 1}</span>
+                <div className="label-mono flex items-center justify-between text-ink-4">
+                  <span className={clsx(selected === t.kind && "text-accent")}>{String(i + 1).padStart(2, "0")}</span>
                   {!t.enabled ? <Badge tone="muted">Off</Badge> : !t.is_default ? <Badge tone="brand">Edited</Badge> : null}
                 </div>
-                <div className={clsx("mt-1 font-medium", !t.enabled && "text-ink-3")}>{offsetText(t.offset_days)}</div>
-                <div className="text-[12px] text-ink-3">{t.tone}</div>
+                <div className={clsx("mt-3 text-[17px] leading-6 font-semibold tracking-[-0.03em]", !t.enabled && "text-ink-3")}>{offsetText(t.offset_days)}</div>
+                <div className="text-[13px] text-ink-3">{t.tone}</div>
               </button>
             ))
-          : Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-[84px] rounded-xl" />)}
+          : Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-[96px]" />)}
       </div>
 
       {template && data && <Editor key={template.kind} template={template} placeholders={data.placeholders} />}

@@ -1,64 +1,76 @@
 @import "tailwindcss";
 @import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
 
 /*
-  InvoTrack design tokens, modelled on Apple's system apps.
+  InvoTrack design tokens: an editorial look, like a printed ledger.
 
-  - Type: the system font (San Francisco on Apple devices), Inter elsewhere.
-  - Colour: neutral greys, one blue accent, and system status colours that each mean one
-    thing (orange = due soon, red = overdue, green = paid). No gradients.
-  - Depth: flat white groups on a light grey window, hairline separators, shadows only on
-    floating things (dialogs, menus, the segmented-control thumb).
-  - Spacing: one 4px scale. Groups use 20px insets, rows 12px vertical / 20px horizontal,
-    and 24px between groups.
+  - Type: Inter for text and big, tightly set headings; a monospace face for small
+    uppercase labels, numbers and controls. No italics anywhere.
+  - Colour: warm paper and near-black ink, plus one signal colour (vermilion) that marks
+    what needs attention: overdue money, the current page, focus. Amber = due soon,
+    green = paid. No gradients.
+  - Shape: square corners and 1px rules instead of shadows. Only round things (avatars,
+    status dots) are round.
+  - Spacing: one 4px scale. Panels use 20px insets, rows 12px vertical / 20px horizontal,
+    and 24px between panels.
 */
 @theme {
-  --font-sans:
-    -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter Variable", "Segoe UI", Roboto, "Helvetica Neue",
-    Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-sans: "Inter Variable", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, Menlo, Consolas, monospace;
 
-  --color-canvas: #f5f5f7;
-  --color-surface: #ffffff;
-  --color-subtle: #f9f9fa;
-  --color-fill: rgb(118 118 128 / 0.12);
-  --color-fill-strong: rgb(118 118 128 / 0.2);
-  --color-line: #e5e5ea;
-  --color-line-strong: #d1d1d6;
-  --color-ink: #1d1d1f;
-  --color-ink-2: #3a3a3c;
-  --color-ink-3: #6e6e73;
-  --color-ink-4: #8e8e93;
+  --radius-xs: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
 
-  --color-brand-50: #f0f6ff;
-  --color-brand-100: #ddebff;
-  --color-brand-200: #bcd8ff;
-  --color-brand-300: #8dbdff;
-  --color-brand-400: #4c9bff;
-  --color-brand-500: #1a84ff;
-  --color-brand-600: #007aff;
-  --color-brand-700: #0071e3;
-  --color-brand-800: #0062c4;
-  --color-brand-900: #00509f;
+  --color-canvas: #eeece6;
+  --color-surface: #f7f6f2;
+  --color-subtle: #f2f0eb;
+  --color-fill: rgb(20 20 19 / 0.05);
+  --color-fill-strong: rgb(20 20 19 / 0.09);
+  --color-line: #dcd9d2;
+  --color-line-strong: #c3bfb6;
+  --color-ink: #141413;
+  --color-ink-2: #3a3935;
+  --color-ink-3: #67655f;
+  --color-ink-4: #8f8c85;
+  --color-paper: #f7f6f2;
 
-  --color-soon: #c93400;
-  --color-soon-bg: #fff3e5;
-  --color-soon-line: #ffd9a8;
-  --color-ok: #248a3d;
-  --color-ok-bg: #eaf7ed;
-  --color-ok-line: #bfe6c9;
-  --color-bad: #d70015;
-  --color-bad-bg: #fff0f1;
-  --color-bad-line: #ffcdd2;
-  --color-switch-on: #34c759;
+  /* "brand" is the ink scale: links, primary buttons and selected states are black. */
+  --color-brand-50: rgb(20 20 19 / 0.05);
+  --color-brand-100: rgb(20 20 19 / 0.08);
+  --color-brand-200: rgb(20 20 19 / 0.14);
+  --color-brand-300: #8f8c85;
+  --color-brand-400: #67655f;
+  --color-brand-500: #3a3935;
+  --color-brand-600: #141413;
+  --color-brand-700: #141413;
+  --color-brand-800: #000000;
+  --color-brand-900: #000000;
 
-  /* Chart series (validated pair: colour-blind separation and contrast pass on white). */
-  --color-series-invoiced: #007aff;
-  --color-series-collected: #0d9488;
+  --color-accent: #d6431c;
 
-  --shadow-card: 0 0 0 1px rgb(0 0 0 / 0.04);
-  --shadow-pop: 0 24px 48px -12px rgb(0 0 0 / 0.22), 0 0 0 1px rgb(0 0 0 / 0.06);
-  --shadow-thumb: 0 3px 8px rgb(0 0 0 / 0.12), 0 3px 1px rgb(0 0 0 / 0.04);
+  --color-soon: #9a5800;
+  --color-soon-bg: #f6ead6;
+  --color-soon-line: #e2c79c;
+  --color-ok: #2a7346;
+  --color-ok-bg: #e3eee4;
+  --color-ok-line: #b5d2bb;
+  --color-bad: #c8391a;
+  --color-bad-bg: #f8e3dc;
+  --color-bad-line: #ebb6a6;
+  --color-switch-on: #141413;
+
+  /* Chart series (validated pair: colour-blind separation and contrast pass on paper). */
+  --color-series-invoiced: #2563a8;
+  --color-series-collected: #2e8b57;
+
+  --shadow-card: 0 0 0 1px var(--color-line);
+  --shadow-pop: 0 0 0 1px var(--color-ink), 0 16px 40px -16px rgb(20 20 19 / 0.35);
+  --shadow-thumb: 0 0 0 1px var(--color-ink);
 
   --animate-fade-in: fade-in 180ms ease-out;
   @keyframes fade-in {
@@ -91,19 +103,20 @@
   }
   body {
     @apply bg-canvas text-ink font-sans;
-    letter-spacing: -0.006em;
+    letter-spacing: -0.011em;
   }
   ::selection {
-    @apply bg-brand-200;
+    background: var(--color-accent);
+    color: var(--color-paper);
   }
   :focus-visible {
-    outline: 3px solid rgb(0 122 255 / 0.4);
-    outline-offset: 1px;
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
   }
   h1,
   h2,
   h3 {
-    letter-spacing: -0.02em;
+    letter-spacing: -0.03em;
   }
   em,
   i {
@@ -113,6 +126,16 @@
   [role="button"]:not(:disabled) {
     cursor: pointer;
   }
+}
+
+/* Small uppercase monospace label, used for column heads, field labels and metadata. */
+@utility label-mono {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
 }
 
 @utility tabular {
@@ -125,7 +148,7 @@
 }
 
 .select-chevron {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236e6e73' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5-5 5 5M7 14l5 5 5-5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23141413' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5-5 5 5M7 14l5 5 5-5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
   background-size: 12px;

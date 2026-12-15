@@ -13,9 +13,9 @@ import { initials } from "./Clients";
 
 function Stat({ label, value, tone }: { label: string; value: string; tone?: "bad" }) {
   return (
-    <div className="px-5 py-4">
-      <div className="text-[13px] text-ink-3">{label}</div>
-      <div className={"tabular mt-0.5 text-[20px] font-semibold tracking-[-0.01em] " + (tone === "bad" && Number(value.replace(/[^0-9.]/g, "")) > 0 ? "text-bad" : "")}>
+    <div className="p-5">
+      <div className="label-mono text-ink-3">{label}</div>
+      <div className={"tabular mt-3 text-[26px] leading-8 font-semibold tracking-[-0.04em] " + (tone === "bad" && Number(value.replace(/[^0-9.]/g, "")) > 0 ? "text-bad" : "")}>
         {value}
       </div>
     </div>
@@ -46,17 +46,17 @@ export function ClientPage() {
 
   return (
     <>
-      <Link to="/clients" className="mb-3 inline-flex items-center gap-1 text-[13px] text-ink-3 hover:text-ink">
+      <Link to="/clients" className="label-mono mb-5 flex items-center gap-1.5 border-t border-ink pt-3 text-ink-3 hover:text-accent">
         <ArrowLeft className="size-3.5" /> Clients
       </Link>
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-center gap-3.5">
-          <span className="flex size-11 items-center justify-center rounded-full bg-fill-strong text-[15px] font-semibold text-ink-2">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div className="flex items-end gap-4">
+          <span className="flex size-12 items-center justify-center bg-ink text-[16px] font-semibold text-paper">
             {initials(client.name)}
           </span>
           <div>
-            <h1 className="text-[21px] leading-7 font-semibold">{client.name}</h1>
-            <div className="mt-0.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-3">
+            <h1 className="text-[44px] leading-[0.95] font-semibold tracking-[-0.05em] uppercase">{client.name}</h1>
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-ink-3">
               {client.contact_name && <span>{client.contact_name}</span>}
               <span className="inline-flex items-center gap-1">
                 <Mail className="size-3.5" /> {client.email}

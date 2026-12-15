@@ -1,19 +1,5 @@
 import { clsx } from "clsx";
-import {
-  BellRing,
-  FileText,
-  FileUp,
-  LayoutGrid,
-  LogOut,
-  Menu,
-  Plus,
-  Search,
-  Send,
-  Settings,
-  Users,
-  X,
-} from "lucide-react";
-import type { LucideIcon } from "lucide-react";
+import { LogOut, Menu, Plus, Search, X } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
 
@@ -26,7 +12,7 @@ import { Button, Kbd } from "./ui";
 interface NavItem {
   to: string;
   label: string;
-  icon: LucideIcon;
+  number: string;
   count?: number;
   end?: boolean;
 }
@@ -41,12 +27,10 @@ export function useNewInvoice() {
 export function AppIcon({ className = "size-7" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" rx="7.5" className="fill-brand-600" />
-      <path
-        d="M10.5 7.5h11a1 1 0 0 1 1 1v16.2l-2.2-1.4-2.1 1.4-2.2-1.4-2.2 1.4-2.1-1.4-2.2 1.4V8.5a1 1 0 0 1 1-1Z"
-        fill="#fff"
-      />
-      <path d="M13 12.5h6M13 16h6M13 19.5h3.5" className="stroke-brand-600" strokeWidth="1.6" strokeLinecap="round" />
+      <rect width="32" height="32" className="fill-ink" />
+      <path d="M10 7h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5V7Z" className="fill-paper" />
+      <path d="M13 12h6M13 15.5h6M13 19h3.5" className="stroke-ink" strokeWidth="1.6" />
+      <rect x="22" y="22" width="6" height="6" className="fill-accent" />
     </svg>
   );
 }
@@ -55,7 +39,7 @@ export function Logo() {
   return (
     <div className="flex items-center gap-2.5">
       <AppIcon />
-      <div className="text-[15px] font-semibold tracking-[-0.02em]">InvoTrack</div>
+      <div className="text-[20px] leading-none font-semibold tracking-[-0.06em] uppercase">InvoTrack</div>
     </div>
   );
 }
@@ -67,63 +51,64 @@ function SideNav({ onNavigate }: { onNavigate?: () => void }) {
   const overdue = dashboard.data?.overdue.count ?? 0;
 
   const primary: NavItem[] = [
-    { to: "/", label: "Dashboard", icon: LayoutGrid, end: true },
-    { to: "/invoices", label: "Invoices", icon: FileText, count: overdue },
-    { to: "/clients", label: "Clients", icon: Users },
-    { to: "/import", label: "Import CSV", icon: FileUp },
+    { to: "/", label: "Dashboard", number: "01", end: true },
+    { to: "/invoices", label: "Invoices", number: "02", count: overdue },
+    { to: "/clients", label: "Clients", number: "03" },
+    { to: "/import", label: "Import CSV", number: "04" },
   ];
   const reminders: NavItem[] = [
-    { to: "/reminders", label: "Reminder emails", icon: BellRing },
-    { to: "/activity", label: "Email activity", icon: Send },
+    { to: "/reminders", label: "Reminder emails", number: "05" },
+    { to: "/activity", label: "Email activity", number: "06" },
   ];
 
   const s = settings.data;
   const next = dashboard.data?.next_run_at;
 
   return (
-    <nav className="flex h-full flex-col px-3 py-5" aria-label="Main">
-      <div className="px-2 pb-6">
+    <nav className="flex h-full flex-col px-5 py-5" aria-label="Main">
+      <div className="pb-8">
         <Logo />
       </div>
-      <ul className="space-y-0.5">
+      <div className="label-mono mb-2 border-b border-ink pb-2 text-ink-3">Billing</div>
+      <ul>
         {primary.map((item) => (
           <NavRow key={item.to} item={item} onNavigate={onNavigate} />
         ))}
       </ul>
-      <div className="mt-6 mb-1 px-2 text-[12px] font-semibold text-ink-4">Reminders</div>
-      <ul className="space-y-0.5">
+      <div className="label-mono mt-6 mb-2 border-b border-ink pb-2 text-ink-3">Reminders</div>
+      <ul>
         {reminders.map((item) => (
           <NavRow key={item.to} item={item} onNavigate={onNavigate} />
         ))}
       </ul>
-      <div className="mt-auto space-y-3">
-        <ul>
-          <NavRow item={{ to: "/settings", label: "Settings", icon: Settings }} onNavigate={onNavigate} />
+      <div className="mt-auto space-y-4">
+        <ul className="border-b border-line pb-2">
+          <NavRow item={{ to: "/settings", label: "Settings", number: "07" }} onNavigate={onNavigate} />
         </ul>
         {s && (
-          <div className="mx-2 border-t border-line pt-3 text-[12px] leading-[17px]">
-            <div className="flex items-center gap-1.5 font-medium text-ink-2">
-              <span className={clsx("size-1.5 rounded-full", s.mail_is_test_inbox ? "bg-[#ff9500]" : "bg-switch-on")} />
+          <div className="text-[12px] leading-[17px]">
+            <div className="label-mono flex items-center gap-2 text-ink">
+              <span className={clsx("size-2", s.mail_is_test_inbox ? "bg-soon" : "bg-ok")} />
               {s.mail_is_test_inbox ? "Test inbox" : "Live email"}
             </div>
-            <div className="mt-0.5 text-ink-4">
+            <div className="mt-1 text-ink-3">
               {s.mail_is_test_inbox ? "Emails don't reach clients yet" : `Sending through ${s.smtp_host}`}
             </div>
-            {s.scheduler_enabled && next && <div className="mt-0.5 text-ink-4">Next check {formatDateTime(next)}</div>}
+            {s.scheduler_enabled && next && <div className="text-ink-3">Next check {formatDateTime(next)}</div>}
           </div>
         )}
-        <div className="flex items-center gap-2 px-2">
-          <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-ink-4 text-[12px] font-semibold text-white">
+        <div className="flex items-center gap-2.5 border-t border-line pt-4">
+          <div className="flex size-7 shrink-0 items-center justify-center bg-ink text-[12px] font-semibold text-paper">
             {user.name.slice(0, 1).toUpperCase()}
           </div>
           <div className="min-w-0 flex-1 leading-tight">
             <div className="truncate text-[13px] font-medium">{user.name}</div>
-            <div className="truncate text-[11px] text-ink-4">Version {version}</div>
+            <div className="label-mono truncate text-[10px] text-ink-4">v{version}</div>
           </div>
           <button
             type="button"
             onClick={() => void signOut()}
-            className="rounded-md p-1.5 text-ink-3 hover:bg-fill hover:text-ink"
+            className="p-1.5 text-ink-3 hover:text-accent"
             aria-label="Sign out"
             title="Sign out"
           >
@@ -136,7 +121,6 @@ function SideNav({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 function NavRow({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }) {
-  const Icon = item.icon;
   return (
     <li>
       <NavLink
@@ -145,18 +129,19 @@ function NavRow({ item, onNavigate }: { item: NavItem; onNavigate?: () => void }
         onClick={onNavigate}
         className={({ isActive }) =>
           clsx(
-            "flex h-8 items-center gap-2.5 rounded-lg px-2 text-[14px] transition-colors",
-            isActive ? "bg-fill-strong font-medium text-ink" : "text-ink-2 hover:bg-fill",
+            "group flex h-8 items-center gap-3 text-[14px] transition-colors",
+            isActive ? "font-medium text-ink" : "text-ink-2 hover:text-accent",
           )
         }
       >
         {({ isActive }) => (
           <>
-            <Icon className="size-[17px] text-brand-600" strokeWidth={isActive ? 2 : 1.75} />
+            <span className={clsx("label-mono w-5", isActive ? "text-accent" : "text-ink-4")}>{item.number}</span>
             <span className="flex-1">{item.label}</span>
+            {isActive && <span className="size-1.5 bg-accent" aria-hidden />}
             {item.count ? (
-              <span className="tabular text-[13px] text-ink-4" title={`${item.count} overdue`}>
-                {item.count}
+              <span className="label-mono tabular text-bad" title={`${item.count} overdue`}>
+                [{item.count}]
               </span>
             ) : null}
           </>
@@ -198,10 +183,10 @@ function GlobalSearch() {
         ref={input}
         value={value}
         onChange={(e) => setValue(e.target.value)}
-        placeholder="Search"
+        placeholder="Search invoices"
         aria-label="Search invoices"
         maxLength={100}
-        className="h-9 w-full rounded-lg bg-fill pr-9 pl-8 text-[14px] placeholder:text-ink-4 focus:bg-surface focus:shadow-[0_0_0_3px_rgb(0_122_255/0.22)] focus:outline-none"
+        className="h-9 w-full border border-line-strong bg-surface pr-9 pl-8 text-[14px] placeholder:text-ink-4 focus:border-ink focus:shadow-[inset_0_0_0_1px_var(--color-ink)] focus:outline-none"
       />
       <Kbd className="absolute top-1/2 right-2 -translate-y-1/2">/</Kbd>
     </form>
@@ -225,10 +210,10 @@ export function Layout() {
 
         {open && (
           <div className="fixed inset-0 z-40 lg:hidden">
-            <div className="absolute inset-0 bg-black/30" onClick={() => setOpen(false)} />
+            <div className="absolute inset-0 bg-ink/25" onClick={() => setOpen(false)} />
             <aside className="absolute inset-y-0 left-0 w-64 animate-fade-in bg-canvas shadow-pop">
               <button
-                className="absolute top-5 right-3 rounded-md p-1 text-ink-3 hover:bg-fill"
+                className="absolute top-5 right-3 p-1 text-ink-3 hover:text-accent"
                 onClick={() => setOpen(false)}
                 aria-label="Close menu"
               >
@@ -240,9 +225,9 @@ export function Layout() {
         )}
 
         <div className="flex min-w-0 flex-col">
-          <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-canvas/80 px-5 backdrop-blur-xl lg:px-8">
+          <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-canvas/90 px-5 backdrop-blur-md lg:px-8">
             <button
-              className="rounded-md p-1.5 text-ink-2 hover:bg-fill lg:hidden"
+              className="p-1.5 text-ink-2 hover:text-accent lg:hidden"
               onClick={() => setOpen(true)}
               aria-label="Open menu"
             >

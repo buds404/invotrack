@@ -68,7 +68,7 @@ function Schedule({ invoice, today }: { invoice: InvoiceDetail; today: string })
         return (
           <li key={step.kind} className="relative flex gap-3.5 pb-5 last:pb-0">
             {!last && <span className="absolute top-7 bottom-0 left-[13px] w-px bg-line" aria-hidden />}
-            <span className={clsx("relative z-10 flex size-7 shrink-0 items-center justify-center rounded-full", style.ring)}>
+            <span className={clsx("relative z-10 flex size-7 shrink-0 items-center justify-center", style.ring)}>
               <Icon className="size-3.5" strokeWidth={2.25} />
             </span>
             <div className="min-w-0 flex-1 pt-0.5">
@@ -196,13 +196,13 @@ export function InvoicePage() {
 
   return (
     <>
-      <Link to="/invoices" className="mb-3 inline-flex items-center gap-1 text-[13px] text-ink-3 hover:text-ink">
+      <Link to="/invoices" className="label-mono mb-5 flex items-center gap-1.5 border-t border-ink pt-3 text-ink-3 hover:text-accent">
         <ArrowLeft className="size-3.5" /> Invoices
       </Link>
-      <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className=" text-[21px] leading-7 font-semibold tracking-[-0.01em]">{invoice.number}</h1>
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="text-[44px] leading-[0.95] font-semibold tracking-[-0.05em] uppercase">{invoice.number}</h1>
             <InvoiceStatusBadge invoice={invoice} />
             {open && invoice.reminders_paused && (
               <Badge tone="muted">
@@ -210,7 +210,7 @@ export function InvoicePage() {
               </Badge>
             )}
           </div>
-          <p className="mt-1 text-[14px] text-ink-3">
+          <p className="mt-3 text-[15px] text-ink-3">
             <Link to={`/clients/${invoice.client.id}`} className="font-medium text-ink-2 hover:underline">
               {invoice.client.name}
             </Link>{" "}
@@ -290,7 +290,7 @@ export function InvoicePage() {
                     >
                       <span
                         className={clsx(
-                          "flex size-7 shrink-0 items-center justify-center rounded-full",
+                          "flex size-7 shrink-0 items-center justify-center",
                           email.status === "failed" ? "bg-bad-bg text-bad" : "bg-brand-50 text-brand-700",
                         )}
                       >
@@ -316,8 +316,8 @@ export function InvoicePage() {
         <div className="space-y-6">
           <Card>
             <div className="border-b border-line px-5 py-4">
-              <div className="text-[13px] text-ink-3">Amount</div>
-              <div className={clsx("tabular text-[26px] leading-9 font-semibold tracking-[-0.02em]", invoice.status === "void" && "text-ink-4 line-through")}>
+              <div className="label-mono text-ink-3">Amount</div>
+              <div className={clsx("tabular mt-2 text-[34px] leading-[38px] font-semibold tracking-[-0.045em]", invoice.status === "void" && "text-ink-4 line-through")}>
                 {formatMoney(invoice.amount, currency)}
               </div>
             </div>

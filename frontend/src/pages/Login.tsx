@@ -33,7 +33,7 @@ export function LoginPage({ setup, onSignedIn }: { setup: boolean; onSignedIn: (
       <div className="w-full max-w-[380px]">
         <div className="mb-8 flex flex-col items-center text-center">
           <AppIcon className="size-14" />
-          <h1 className="mt-5 text-[24px] leading-[30px] font-bold tracking-[-0.025em]">
+          <h1 className="mt-5 text-[32px] leading-[0.95] font-semibold tracking-[-0.05em] uppercase">
             {setup ? "Set up InvoTrack" : "Sign in to InvoTrack"}
           </h1>
           <p className="mt-1.5 text-[14px] leading-5 text-ink-3">
@@ -43,7 +43,7 @@ export function LoginPage({ setup, onSignedIn }: { setup: boolean; onSignedIn: (
           </p>
         </div>
         <form
-          className="space-y-4 rounded-2xl bg-surface p-5 shadow-card"
+          className="space-y-4 border border-ink bg-surface p-5"
           onSubmit={(event) => {
             event.preventDefault();
             void submit();

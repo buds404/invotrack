@@ -93,6 +93,7 @@ export function SettingsPage() {
   return (
     <>
       <PageHeader
+        eyebrow="07 / System"
         title="Settings"
         description={
           <>

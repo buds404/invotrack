@@ -36,9 +36,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             className="pointer-events-auto flex max-w-sm animate-pop-in items-start gap-2.5 rounded-xl bg-ink px-4 py-3 text-[14px] text-white shadow-pop"
           >
             {toast.tone === "ok" ? (
-              <CheckCircle2 className="mt-px size-4 shrink-0 text-[#30d158]" />
+              <CheckCircle2 className="mt-px size-4 shrink-0 text-[#7fd19b]" />
             ) : (
-              <AlertCircle className={clsx("mt-px size-4 shrink-0 text-[#ff453a]")} />
+              <AlertCircle className={clsx("mt-px size-4 shrink-0 text-[#ff8a6b]")} />
             )}
             <span>{toast.message}</span>
           </div>

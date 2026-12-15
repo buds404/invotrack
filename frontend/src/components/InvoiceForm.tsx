@@ -197,7 +197,7 @@ export function InvoiceForm({
           />
         </Field>
         <div className="-mt-2 flex flex-wrap items-center gap-1.5 sm:col-span-2">
-          <span className="mr-1 text-[12px] text-ink-3">Terms</span>
+          <span className="label-mono mr-1 text-ink-3">Terms</span>
           {TERMS.map((days) => {
             const due = addDays(values.issue_date, days);
             return (
@@ -206,10 +206,10 @@ export function InvoiceForm({
                 type="button"
                 onClick={() => set("due_date", due)}
                 className={
-                  "h-7 rounded-full px-3 text-[13px] font-medium transition-colors " +
+                  "label-mono h-7 border px-2.5 transition-colors " +
                   (values.due_date === due
-                    ? "bg-brand-600 text-white"
-                    : "bg-fill text-ink-2 hover:bg-fill-strong")
+                    ? "border-ink bg-ink text-paper"
+                    : "border-line-strong text-ink-2 hover:border-ink hover:text-ink")
                 }
               >
                 Net {days}
