@@ -60,6 +60,8 @@ The script creates a `.env` file with a random database password (first run only
   docker compose exec app invotrack demo
   ```
 
+Port 8000 or 8025 already in use? Set `INVOTRACK_WEB_PORT` or `MAILPIT_WEB_PORT` in `.env`, for example `INVOTRACK_WEB_PORT=8100`.
+
 On Windows without a shell, copy `.env.example` to `.env`, set `POSTGRES_PASSWORD` to a long random value, and run `docker compose up -d --build`.
 
 ## Going live with real email

@@ -7,6 +7,7 @@
 # Test inbox:   http://localhost:8025   (every reminder email lands here, none reach clients)
 #
 # Only the app and the test inbox are published, and only on 127.0.0.1.
+# Ports already in use? Set INVOTRACK_WEB_PORT and MAILPIT_WEB_PORT in .env.
 
 services:
   app:
@@ -19,7 +20,7 @@ services:
       INVOTRACK_SMTP_HOST: ${INVOTRACK_SMTP_HOST:-mailpit}
       INVOTRACK_SMTP_PORT: ${INVOTRACK_SMTP_PORT:-1025}
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${INVOTRACK_WEB_PORT:-8000}:8000"
     depends_on:
       db:
         condition: service_healthy
@@ -56,7 +57,7 @@ services:
     environment:
       MP_MAX_MESSAGES: 2000
     ports:
-      - "127.0.0.1:8025:8025" # web inbox; SMTP (1025) stays inside the Docker network
+      - "127.0.0.1:${MAILPIT_WEB_PORT:-8025}:8025" # web inbox; SMTP (1025) stays inside the Docker network
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
