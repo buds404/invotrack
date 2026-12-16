@@ -17,9 +17,22 @@ from invotrack.security import (
     verify_password,
 )
 from invotrack.web.deps import DB, SESSION_COOKIE, Ctx, CurrentUser
-from invotrack.web.schemas import AuthState, LoginIn, PasswordIn, SetupIn, UserOut
+from invotrack.web.schemas import AuthState, DemoLogin, LoginIn, PasswordIn, SetupIn, UserOut
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
+
+
+def _demo(ctx: Ctx) -> DemoLogin | None:
+    if not ctx.settings.demo_mode:
+        return None
+    from invotrack.demo import DEMO_EMAIL, DEMO_PASSWORD
+
+    return DemoLogin(email=DEMO_EMAIL, password=DEMO_PASSWORD)
+
+
+def _no_account_changes_in_demo(ctx: Ctx) -> None:
+    if ctx.settings.demo_mode:
+        raise HTTPException(status_code=403, detail="Accounts can't be changed in the demo")
 
 
 def _client_ip(request: Request) -> str:
@@ -66,12 +79,14 @@ def state(request: Request, ctx: Ctx, db: DB) -> AuthState:
         user=UserOut.model_validate(auth.user) if auth else None,
         csrf_token=auth.csrf_token if auth else None,
         version=__version__,
+        demo=_demo(ctx),
     )
 
 
 @router.post("/setup", response_model=AuthState, status_code=201)
 def setup(body: SetupIn, response: Response, ctx: Ctx, db: DB) -> AuthState:
     """Create the owner account. Only works while there are no accounts at all."""
+    _no_account_changes_in_demo(ctx)
     if db.scalar(select(func.count(User.id))):
         raise HTTPException(status_code=409, detail="An account already exists. Please sign in")
     email = str(body.email).lower()
@@ -86,6 +101,7 @@ def setup(body: SetupIn, response: Response, ctx: Ctx, db: DB) -> AuthState:
         user=UserOut.model_validate(user),
         csrf_token=auth.csrf_token,
         version=__version__,
+        demo=_demo(ctx),
     )
 
 
@@ -112,6 +128,7 @@ def login(body: LoginIn, request: Request, response: Response, ctx: Ctx, db: DB)
         user=UserOut.model_validate(user),
         csrf_token=auth.csrf_token,
         version=__version__,
+        demo=_demo(ctx),
     )
 
 
@@ -122,7 +139,8 @@ def logout(signed: CurrentUser, response: Response, db: DB) -> None:
 
 
 @router.post("/password", status_code=204)
-def change_password(body: PasswordIn, signed: CurrentUser, db: DB) -> None:
+def change_password(body: PasswordIn, signed: CurrentUser, ctx: Ctx, db: DB) -> None:
+    _no_account_changes_in_demo(ctx)
     user = signed.user
     if not verify_password(user.password_hash, body.current_password):
         raise HTTPException(status_code=400, detail="Your current password is incorrect")

@@ -243,6 +243,8 @@ def get_email(email_id: int, _: CurrentUser, db: DB) -> EmailDetail:
 async def test_email(body: TestEmailIn, signed: CurrentUser, ctx: Ctx) -> dict[str, str]:
     """Send a short test message, to check the email settings."""
     to = str(body.to or signed.user.email)
+    if ctx.settings.demo_mode:
+        return {"detail": "This is the demo, so no email was sent"}
     message = OutgoingEmail(
         to=to,
         subject=f"InvoTrack test email from {ctx.settings.business_name}",

@@ -72,6 +72,7 @@ export function App() {
     return (
       <LoginPage
         setup={auth.data.setup_required}
+        demo={auth.data.demo ?? null}
         onSignedIn={(state) => {
           setCsrfToken(state.csrf_token);
           queryClient.setQueryData(["auth"], state);

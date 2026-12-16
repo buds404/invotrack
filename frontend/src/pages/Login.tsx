@@ -6,7 +6,15 @@ import { Button, Field, Input } from "../components/ui";
 import { ApiError, send } from "../lib/api";
 import type { AuthState } from "../lib/types";
 
-export function LoginPage({ setup, onSignedIn }: { setup: boolean; onSignedIn: (state: AuthState) => void }) {
+export function LoginPage({
+  setup,
+  demo = null,
+  onSignedIn,
+}: {
+  setup: boolean;
+  demo?: AuthState["demo"];
+  onSignedIn: (state: AuthState) => void;
+}) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -49,6 +57,29 @@ export function LoginPage({ setup, onSignedIn }: { setup: boolean; onSignedIn: (
               : "Track invoices and follow up on payments."}
           </p>
         </div>
+        {demo && (
+          <div className="mb-4 rounded-2xl border border-accent/40 bg-accent-bg p-5 text-[13px]">
+            <div className="font-semibold text-accent-ink">This is a live demo</div>
+            <p className="mt-1 text-ink-2">
+              All clients and invoices are made up, no email is ever sent, and everything resets every night.
+            </p>
+            <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+              <dt className="text-ink-3">Email</dt>
+              <dd className="font-medium break-all">{demo.email}</dd>
+              <dt className="text-ink-3">Password</dt>
+              <dd className="font-medium">{demo.password}</dd>
+            </dl>
+            <Button
+              className="mt-4 w-full"
+              onClick={() => {
+                setEmail(demo.email);
+                setPassword(demo.password);
+              }}
+            >
+              Fill in the demo sign-in
+            </Button>
+          </div>
+        )}
         <form
           className="space-y-4 rounded-2xl border border-line bg-surface p-5"
           onSubmit={(event) => {
@@ -110,7 +141,9 @@ export function LoginPage({ setup, onSignedIn }: { setup: boolean; onSignedIn: (
         </form>
         <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-[12px] text-ink-4">
           <LockKeyhole className="size-3.5" />
-          Your data stays on your own computer or server.
+          {demo
+            ? "Made-up data only. Please don't enter real details."
+            : "Your data stays on your own computer or server."}
         </p>
       </div>
     </div>

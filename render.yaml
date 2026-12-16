@@ -1,0 +1,36 @@
+# Render Blueprint for the public InvoTrack demo (https://render.com/docs/blueprint-spec).
+#
+# It runs in demo mode: made-up data, a shared demo sign-in shown on the login page,
+# no email ever sent, and a full reset on every start and every night at 3 AM.
+# The demo keeps its data in a SQLite file inside the container, so nothing needs a
+# separate database, and nothing expires. For real use, run it with PostgreSQL (see README).
+services:
+  - type: web
+    name: invotrack-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    autoDeploy: true
+    envVars:
+      - key: PORT
+        value: "8000"
+      - key: INVOTRACK_PORT
+        value: "8000"
+      - key: INVOTRACK_DEMO_MODE
+        value: "true"
+      - key: INVOTRACK_DATABASE_URL
+        value: sqlite:////home/app/invotrack-demo.db
+      - key: INVOTRACK_SECURE_COOKIES
+        value: "true"
+      - key: INVOTRACK_BEHIND_PROXY
+        value: "true"
+      - key: INVOTRACK_ALLOWED_HOSTS
+        value: localhost,127.0.0.1
+      - key: INVOTRACK_BUSINESS_NAME
+        value: Brightline Studio
+      - key: INVOTRACK_MAIL_FROM
+        value: Brightline Studio <billing@brightline.example>
+      - key: INVOTRACK_CURRENCY
+        value: PHP
+      - key: INVOTRACK_TIMEZONE
+        value: Asia/Manila

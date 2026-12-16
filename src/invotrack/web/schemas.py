@@ -79,11 +79,18 @@ class UserOut(BaseModel):
     email: str
 
 
+class DemoLogin(BaseModel):
+    email: str
+    password: str
+
+
 class AuthState(BaseModel):
     setup_required: bool
     user: UserOut | None
     csrf_token: str | None
     version: str
+    # Only in demo mode: the public sign-in for the fictional demo data.
+    demo: DemoLogin | None = None
 
 
 # ---------------------------------------------------------------------------- clients
@@ -379,6 +386,7 @@ class SettingsOut(BaseModel):
     mail_from: str
     mail_reply_to: str | None
     mail_is_test_inbox: bool
+    demo_mode: bool
     secure_cookies: bool
     version: str
 
