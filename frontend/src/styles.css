@@ -1,0 +1,156 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+/*
+  InvoTrack design tokens: "Tide".
+
+  - Idea: the app is a to-do list for getting paid. A deep teal rail holds navigation,
+    and the work area is calm and light so the things that need you stand out.
+  - Type: Inter only. Headings are semibold with tight tracking; numbers use tabular figures.
+    No italics anywhere.
+  - Colour: cool off-white, teal ink, and mint for "you are here" and "money came in".
+    Red always and only means late. Amber = due soon, green = paid. No gradients.
+  - Shape: rounded cards (14px) and controls (10px), 1px borders, no drop shadows except on
+    floating things (dialogs, toasts).
+  - Spacing: one 4px scale. Cards use 20px insets, rows 12px vertical / 20px horizontal,
+    and 24px between cards.
+*/
+@theme {
+  --font-sans: "Inter Variable", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, Menlo, Consolas, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --radius-2xl: 18px;
+
+  --color-canvas: #f3f7f6;
+  --color-surface: #ffffff;
+  --color-subtle: #f8fbfa;
+  --color-fill: rgb(22 48 47 / 0.05);
+  --color-fill-strong: rgb(22 48 47 / 0.09);
+  --color-line: #e0e8e6;
+  --color-line-strong: #cbd6d3;
+  --color-ink: #16302f;
+  --color-ink-2: #3b5452;
+  --color-ink-3: #62777a;
+  --color-ink-4: #93a3a3;
+  --color-paper: #ffffff;
+  --color-rail: #0f4c4f;
+
+  /* "brand" is the teal scale: primary buttons, links and selected states. */
+  --color-brand-50: #e6f2f1;
+  --color-brand-100: #cfe6e4;
+  --color-brand-200: #a9d2ce;
+  --color-brand-300: #6fb0ab;
+  --color-brand-400: #3a8a86;
+  --color-brand-500: #1d6b6b;
+  --color-brand-600: #0f4c4f;
+  --color-brand-700: #0f4c4f;
+  --color-brand-800: #0b3b3d;
+  --color-brand-900: #082d2f;
+
+  /* Mint: fills and markers (too light for small text on white); accent-ink for text. */
+  --color-accent: #3fbf9b;
+  --color-accent-bg: #e3f4ef;
+  --color-accent-ink: #0b6650;
+
+  --color-soon: #b54708;
+  --color-soon-bg: #fef3e6;
+  --color-soon-line: #f6cfa4;
+  --color-ok: #1f8a5b;
+  --color-ok-bg: #e5f4ec;
+  --color-ok-line: #b6dfc8;
+  --color-bad: #d92d20;
+  --color-bad-bg: #fdecea;
+  --color-bad-line: #f8c2bd;
+  --color-switch-on: #1f8a5b;
+
+  /* Chart series (validated pair: colour-blind separation and contrast pass on white). */
+  --color-series-invoiced: #2f5fb3;
+  --color-series-collected: #1f9e78;
+
+  --shadow-card: 0 0 0 1px var(--color-line);
+  --shadow-pop: 0 24px 48px -16px rgb(15 76 79 / 0.3), 0 0 0 1px rgb(15 76 79 / 0.08);
+  --shadow-thumb: 0 1px 3px rgb(15 76 79 / 0.25);
+
+  --animate-fade-in: fade-in 180ms ease-out;
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  --animate-pop-in: pop-in 200ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.97);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans;
+    letter-spacing: -0.011em;
+  }
+  ::selection {
+    background: var(--color-accent-bg);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.03em;
+  }
+  em,
+  i {
+    font-style: normal;
+  }
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+}
+
+/* Small uppercase label, used for column heads and section labels. */
+@utility label-caps {
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-line-strong) transparent;
+}
+
+.select-chevron {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236c7077' stroke-width='2.25' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 10 5-5 5 5M7 14l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px;
+}

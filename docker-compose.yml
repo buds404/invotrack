@@ -1,0 +1,66 @@
+# InvoTrack: the app, a PostgreSQL database and Mailpit (a local test inbox).
+#
+#   ./scripts/start.sh          # first time: creates .env with a random database password
+#   docker compose up -d        # after that
+#
+# App:          http://localhost:8000
+# Test inbox:   http://localhost:8025   (every reminder email lands here, none reach clients)
+#
+# Only the app and the test inbox are published, and only on 127.0.0.1.
+# Ports already in use? Set INVOTRACK_WEB_PORT and MAILPIT_WEB_PORT in .env.
+
+services:
+  app:
+    build: .
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      INVOTRACK_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-invotrack}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (./scripts/start.sh creates one)}@db:5432/${POSTGRES_DB:-invotrack}
+      INVOTRACK_SMTP_HOST: ${INVOTRACK_SMTP_HOST:-mailpit}
+      INVOTRACK_SMTP_PORT: ${INVOTRACK_SMTP_PORT:-1025}
+    ports:
+      - "127.0.0.1:${INVOTRACK_WEB_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      mailpit:
+        condition: service_started
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    restart: unless-stopped
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-invotrack}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-invotrack}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # Not published: only the app can reach the database.
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+  mailpit:
+    image: axllent/mailpit:latest
+    environment:
+      MP_MAX_MESSAGES: 2000
+    ports:
+      - "127.0.0.1:${MAILPIT_WEB_PORT:-8025}:8025" # web inbox; SMTP (1025) stays inside the Docker network
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  pgdata:
