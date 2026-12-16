@@ -62,7 +62,7 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
 }
 
 export const get = <T>(path: string) => api<T>(path);
-export const send = <T>(method: "POST" | "PUT" | "DELETE", path: string, body?: unknown) =>
+export const send = <T>(method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown) =>
   api<T>(path, { method, body: body === undefined ? undefined : JSON.stringify(body) });
 
 export function query(params: Record<string, string | number | boolean | undefined | null>): string {

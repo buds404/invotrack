@@ -31,10 +31,12 @@ Small businesses lose real money to invoices nobody follows up on. Following up 
 
 - **Never the same reminder twice.** Each step is sent once per invoice. A unique key in the database enforces this, so even two overlapping runs can't send a duplicate. After downtime it sends only the most recent step, never a burst of old ones.
 - **Payment habits.** Every client shows how late they usually pay ("Usually pays 8 days late"), worked out from their paid invoices.
+- **Your profile.** Change your name, sign-in email (needs your current password) and password, see when you last signed in, and sign out other browsers.
 - **Bounce warnings.** When the last email to a client fails, the client, their invoices and the Today list say so, with a shortcut to fix the address.
 - **Editable emails** with a live preview and placeholders such as `{{ amount }}` or `{{ days_overdue }}`. Any step can be turned off.
 - **CSV import** that checks every row before anything is saved, and creates clients from the email addresses in the file.
-- **Charts that answer a question:** late money by age, money due on each of the next 7 days, owed vs late, collected per month, and who owes the most.
+- **Late looks late.** Late money is split by how long it has been late, and late rows get louder with age: red text in the first weeks, a red-tinted row after a month, a solid red row after two.
+- **Charts that answer a question:** late money by age, billed vs collected per month, and who owes the most.
 - **Works on a phone.** Tables turn into compact lists, and the Today list comes right after the totals.
 - **Safe to try.** Locally, every email goes to [Mailpit](https://mailpit.axllent.org/), a test inbox. The public demo sends nothing at all.
 

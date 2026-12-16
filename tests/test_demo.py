@@ -72,6 +72,10 @@ def test_demo_app_signs_in_with_shown_login_and_sends_no_email(settings, db, mai
             json={"current_password": DEMO_PASSWORD, "new_password": "another-password-1"},
         )
         assert changed.status_code == 403
+        assert anon.get("/api/auth/profile").json()["locked"] is True
+        renamed = anon.patch("/api/auth/profile", json={"name": "Me", "email": DEMO_EMAIL})
+        assert renamed.status_code == 403
+        assert anon.post("/api/auth/sign-out-others").status_code == 403
 
         run = anon.post("/api/reminders/run")
         assert run.status_code == 200, run.text

@@ -111,7 +111,7 @@ export function PageHeader({
       {eyebrow && <div className="mb-1 text-[13px] font-medium text-ink-3">{eyebrow}</div>}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="min-w-0">
-          <h1 className="text-[30px] leading-9 font-semibold tracking-[-0.03em]">{title}</h1>
+          <h1 className="text-[26px] leading-8 font-semibold tracking-[-0.03em]">{title}</h1>
           {description && <p className="mt-1 max-w-2xl text-[15px] leading-[22px] text-ink-3">{description}</p>}
         </div>
         {actions && <div className="flex items-center gap-2">{actions}</div>}
@@ -265,7 +265,7 @@ export function Switch({
   );
 }
 
-/** Filter chips: the selected one is filled with dark ink. */
+/** A segmented switch: options share one track, and the selected one sits on a white tile. */
 export function Segmented<T extends string>({
   value,
   options,
@@ -276,7 +276,7 @@ export function Segmented<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="inline-flex flex-wrap gap-2" role="tablist">
+    <div className="inline-flex flex-wrap gap-0.5 rounded-[10px] bg-fill-strong p-[3px]" role="tablist">
       {options.map((option) => (
         <button
           key={option.value}
@@ -285,10 +285,10 @@ export function Segmented<T extends string>({
           aria-selected={value === option.value}
           onClick={() => onChange(option.value)}
           className={clsx(
-            "inline-flex h-8 items-center gap-1.5 rounded-lg border px-3 text-[13px] font-medium transition-colors",
+            "inline-flex h-[30px] items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors",
             value === option.value
-              ? "border-ink bg-ink text-white"
-              : "border-line-strong bg-surface text-ink-2 hover:border-ink-4 hover:text-ink",
+              ? "bg-surface text-ink shadow-thumb"
+              : "text-ink-2 hover:bg-surface/60 hover:text-ink",
           )}
         >
           {option.label}
@@ -297,7 +297,7 @@ export function Segmented<T extends string>({
               className={clsx(
                 "tabular",
                 value === option.value
-                  ? "text-white/70"
+                  ? "text-ink-3"
                   : option.tone === "bad" && option.count
                     ? "font-semibold text-bad"
                     : "text-ink-4",
@@ -367,6 +367,8 @@ const TONES = {
   muted: "bg-fill text-ink-3",
   soon: "bg-soon-bg text-soon",
   bad: "bg-bad-bg text-bad",
+  "bad-strong": "bg-bad-deep text-white",
+  "bad-max": "bg-bad-max text-white",
   ok: "bg-ok-bg text-ok",
   brand: "bg-accent-bg text-accent-ink",
 } as const;
@@ -383,7 +385,7 @@ export function Badge({
   return (
     <span
       className={clsx(
-        "inline-flex h-[22px] items-center gap-1 rounded-full px-2.5 text-[12px] font-semibold whitespace-nowrap",
+        "inline-flex h-[22px] items-center gap-1 rounded-md px-2 text-[12px] font-semibold whitespace-nowrap",
         TONES[tone],
         className,
       )}

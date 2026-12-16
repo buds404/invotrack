@@ -15,6 +15,7 @@ import { InvoicePage } from "./pages/Invoice";
 import { InvoicesPage } from "./pages/Invoices";
 import { LoginPage } from "./pages/Login";
 import { NotFoundPage } from "./pages/NotFound";
+import { ProfilePage } from "./pages/Profile";
 import { RemindersPage } from "./pages/Reminders";
 import { SettingsPage } from "./pages/Settings";
 
@@ -94,6 +95,7 @@ export function App() {
           <Route path="reminders" element={<RemindersPage />} />
           <Route path="activity" element={<ActivityPage />} />
           <Route path="settings" element={<SettingsPage />} />
+          <Route path="profile" element={<ProfilePage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

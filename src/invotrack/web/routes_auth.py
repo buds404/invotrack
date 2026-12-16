@@ -17,7 +17,16 @@ from invotrack.security import (
     verify_password,
 )
 from invotrack.web.deps import DB, SESSION_COOKIE, Ctx, CurrentUser
-from invotrack.web.schemas import AuthState, DemoLogin, LoginIn, PasswordIn, SetupIn, UserOut
+from invotrack.web.schemas import (
+    AuthState,
+    DemoLogin,
+    LoginIn,
+    PasswordIn,
+    ProfileIn,
+    ProfileOut,
+    SetupIn,
+    UserOut,
+)
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
 
@@ -33,6 +42,22 @@ def _demo(ctx: Ctx) -> DemoLogin | None:
 def _no_account_changes_in_demo(ctx: Ctx) -> None:
     if ctx.settings.demo_mode:
         raise HTTPException(status_code=403, detail="Accounts can't be changed in the demo")
+
+
+def _check_current_password(ctx: Ctx, user: User, password: str, detail: str) -> None:
+    """Verify the signed-in user's password, with the same lockout as sign-in."""
+    key = f"user:{user.id}"
+    wait = ctx.throttle.retry_after(key)
+    if wait:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many wrong passwords. Try again later",
+            headers={"Retry-After": str(wait)},
+        )
+    if not verify_password(user.password_hash, password):
+        ctx.throttle.fail(key)
+        raise HTTPException(status_code=400, detail=detail)
+    ctx.throttle.reset(key)
 
 
 def _client_ip(request: Request) -> str:
@@ -142,8 +167,7 @@ def logout(signed: CurrentUser, response: Response, db: DB) -> None:
 def change_password(body: PasswordIn, signed: CurrentUser, ctx: Ctx, db: DB) -> None:
     _no_account_changes_in_demo(ctx)
     user = signed.user
-    if not verify_password(user.password_hash, body.current_password):
-        raise HTTPException(status_code=400, detail="Your current password is incorrect")
+    _check_current_password(ctx, user, body.current_password, "Your current password is incorrect")
     if problem := password_problem(body.new_password, user.email):
         raise HTTPException(status_code=422, detail=problem)
     user.password_hash = hash_password(body.new_password)
@@ -153,3 +177,62 @@ def change_password(body: PasswordIn, signed: CurrentUser, ctx: Ctx, db: DB) -> 
             AuthSession.user_id == user.id, AuthSession.id != signed.session.id
         )
     )
+
+
+def _profile(signed: CurrentUser, ctx: Ctx, db: DB) -> ProfileOut:
+    user = signed.user
+    others = db.scalar(
+        select(func.count(AuthSession.id)).where(
+            AuthSession.user_id == user.id,
+            AuthSession.id != signed.session.id,
+            AuthSession.expires_at > datetime.now(UTC),
+        )
+    )
+    return ProfileOut(
+        name=user.name,
+        email=user.email,
+        created_at=user.created_at,
+        last_login_at=user.last_login_at,
+        other_sessions=others or 0,
+        locked=ctx.settings.demo_mode,
+    )
+
+
+@router.get("/profile", response_model=ProfileOut)
+def profile(signed: CurrentUser, ctx: Ctx, db: DB) -> ProfileOut:
+    return _profile(signed, ctx, db)
+
+
+@router.patch("/profile", response_model=ProfileOut)
+def update_profile(body: ProfileIn, signed: CurrentUser, ctx: Ctx, db: DB) -> ProfileOut:
+    """Change your name, or your sign-in email (which needs your current password)."""
+    _no_account_changes_in_demo(ctx)
+    user = signed.user
+    email = str(body.email).lower()
+    if email != user.email:
+        _check_current_password(
+            ctx,
+            user,
+            body.current_password or "",
+            "Enter your current password to change your email",
+        )
+        taken = db.scalar(select(User.id).where(User.email == email, User.id != user.id))
+        if taken:
+            raise HTTPException(status_code=409, detail="Another account already uses that email")
+        user.email = email
+    user.name = body.name
+    db.flush()
+    return _profile(signed, ctx, db)
+
+
+@router.post("/sign-out-others", response_model=ProfileOut)
+def sign_out_others(signed: CurrentUser, ctx: Ctx, db: DB) -> ProfileOut:
+    """End every other browser's session for this account. This browser stays signed in."""
+    _no_account_changes_in_demo(ctx)
+    db.execute(
+        delete(AuthSession).where(
+            AuthSession.user_id == signed.user.id, AuthSession.id != signed.session.id
+        )
+    )
+    db.flush()
+    return _profile(signed, ctx, db)

@@ -266,7 +266,7 @@ export function RemindersPage() {
                     : "border-line hover:border-line-strong",
                 )}
               >
-                <div className="label-caps flex items-center justify-between text-ink-4">
+                <div className="label-sm flex items-center justify-between text-ink-4">
                   <span className={clsx(selected === t.kind && "text-accent-ink")}>Step {i + 1}</span>
                   {!t.enabled ? (
                     <Badge tone="muted">Off</Badge>

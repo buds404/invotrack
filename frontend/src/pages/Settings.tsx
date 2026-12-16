@@ -1,10 +1,10 @@
 import { CalendarClock, KeyRound, Mail, Send, Store } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { useToast } from "../components/Toast";
-import { Badge, Button, Card, CardHeader, DescriptionList, Field, Input, PageHeader } from "../components/ui";
-import { ApiError, send } from "../lib/api";
+import { Badge, Button, Card, CardHeader, DescriptionList, Input, PageHeader } from "../components/ui";
 import { useAuth } from "../lib/auth";
 import { formatDate } from "../lib/format";
 import { useSettings, useTestEmail } from "../lib/queries";
@@ -35,68 +35,6 @@ function Section({
       />
       {flush ? children : <div className="px-5 py-4">{children}</div>}
     </Card>
-  );
-}
-
-function PasswordForm() {
-  const toast = useToast();
-  const [current, setCurrent] = useState("");
-  const [next, setNext] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
-  return (
-    <form
-      className="grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
-      onSubmit={async (event) => {
-        event.preventDefault();
-        setBusy(true);
-        setError(null);
-        try {
-          await send("POST", "/api/auth/password", { current_password: current, new_password: next });
-          setCurrent("");
-          setNext("");
-          toast("Password changed. Other browsers were signed out.");
-        } catch (err) {
-          setError(err instanceof ApiError ? err.message : "The password could not be changed");
-        } finally {
-          setBusy(false);
-        }
-      }}
-    >
-      <Field label="Current password" htmlFor="pw-current">
-        <Input
-          id="pw-current"
-          type="password"
-          autoComplete="current-password"
-          value={current}
-          onChange={(e) => setCurrent(e.target.value)}
-          required
-        />
-      </Field>
-      <Field label="New password" htmlFor="pw-new">
-        <Input
-          id="pw-new"
-          type="password"
-          autoComplete="new-password"
-          minLength={10}
-          value={next}
-          onChange={(e) => setNext(e.target.value)}
-          required
-        />
-      </Field>
-      <Button type="submit" loading={busy}>
-        Change password
-      </Button>
-      {error ? (
-        <p className="text-[13px] text-bad sm:col-span-3" role="alert">
-          {error}
-        </p>
-      ) : (
-        <p className="text-[13px] text-ink-3 sm:col-span-3">
-          At least 10 characters. Changing it signs out every other browser.
-        </p>
-      )}
-    </form>
   );
 }
 
@@ -232,13 +170,13 @@ export function SettingsPage() {
             title="Your account"
             description={`Signed in as ${user.name} (${user.email})`}
           >
-            {s?.demo_mode ? (
-              <p className="px-5 py-4 text-[13px] text-ink-3">
-                Everyone shares this demo account, so its password can't be changed.
-              </p>
-            ) : (
-              <PasswordForm />
-            )}
+            <p className="text-[13px] text-ink-3">
+              Your name, sign-in email and password are on{" "}
+              <Link to="/profile" className="font-semibold text-ink-2 hover:text-ink hover:underline">
+                your profile
+              </Link>
+              .
+            </p>
           </Section>
         </div>
       </div>

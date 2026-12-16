@@ -100,6 +100,54 @@ def test_change_password(client):
     assert ok.status_code == 204
 
 
+def test_profile_shows_and_edits_the_account(client):
+    profile = client.get("/api/auth/profile").json()
+    assert profile["other_sessions"] == 0 and profile["locked"] is False
+    assert profile["last_login_at"] is not None
+
+    renamed = client.patch(
+        "/api/auth/profile", json={"name": "  Buddy  ", "email": profile["email"]}
+    )
+    assert renamed.status_code == 200 and renamed.json()["name"] == "Buddy"
+
+    # A new sign-in email needs the current password.
+    no_pw = client.patch("/api/auth/profile", json={"name": "Buddy", "email": "new@example.com"})
+    assert no_pw.status_code == 400
+    moved = client.patch(
+        "/api/auth/profile",
+        json={"name": "Buddy", "email": "New@Example.com", "current_password": PASSWORD},
+    )
+    assert moved.status_code == 200 and moved.json()["email"] == "new@example.com"
+    assert client.get("/api/auth/state").json()["user"]["email"] == "new@example.com"
+
+    extra = client.patch(
+        "/api/auth/profile", json={"name": "B", "email": "new@example.com", "is_admin": True}
+    )
+    assert extra.status_code == 422
+
+
+def test_wrong_passwords_lock_the_profile(client):
+    body = {"name": "B", "email": "other@example.com", "current_password": "wrong one!"}
+    for _ in range(5):
+        assert client.patch("/api/auth/profile", json=body).status_code == 400
+    body["current_password"] = PASSWORD
+    assert client.patch("/api/auth/profile", json=body).status_code == 429
+
+
+def test_sign_out_other_browsers(client, app):
+    from fastapi.testclient import TestClient
+
+    email = client.get("/api/auth/profile").json()["email"]
+    with TestClient(app, base_url="http://localhost") as other:
+        login = other.post("/api/auth/login", json={"email": email, "password": PASSWORD})
+        assert login.status_code == 200
+        assert client.get("/api/auth/profile").json()["other_sessions"] == 1
+        done = client.post("/api/auth/sign-out-others")
+        assert done.status_code == 200 and done.json()["other_sessions"] == 0
+        assert other.get("/api/clients").status_code == 401
+    assert client.get("/api/clients").status_code == 200
+
+
 def test_security_headers_and_hosts(anon, app):
     response = anon.get("/api/health")
     assert response.headers["x-frame-options"] == "DENY"
@@ -298,9 +346,10 @@ def test_dashboard(client, db):
     assert data["overdue"] == {"amount": "6000.00", "count": 2}
     assert data["due_this_week"]["count"] == 1
     buckets = {b["key"]: b["count"] for b in data["aging"]}
-    assert buckets == {"current": 1, "1_30": 1, "31_60": 1, "61_90": 0, "90_plus": 0}
+    assert buckets == {"current": 1, "1_6": 1, "7_30": 0, "31_60": 1, "61_plus": 0}
     assert data["late_payers"][0]["overdue_amount"] == "6000.00"
     assert data["late_payers"][0]["oldest_days"] == 45
+    assert data["late_clients"] == 1
     assert len(data["months"]) == 6
 
 
