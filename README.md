@@ -4,7 +4,7 @@
 
 **Invoice tracking that chases late payments for you.** InvoTrack checks every unpaid invoice each morning and sends a polite reminder at the right moment, firmer the longer it stays unpaid. It stops the moment you mark the invoice paid.
 
-**Live demo:** _link coming soon_ · sign-in details are on the login page. All data is made up, no email is ever sent, and everything resets every night.
+**Live demo: [invotrack-demo.onrender.com](https://invotrack-demo.onrender.com)** · sign-in details are on the login page, and the first visit after a quiet spell takes about a minute to wake up. All data is made up, no email is ever sent, and everything resets every night.
 
 ![Today: what is late and by how much, then the invoices that need you](docs/screenshots/dashboard.png)
 
@@ -193,7 +193,7 @@ flowchart LR
 - Data lives in a SQLite file inside the container. Nothing needs a separate database, and nothing expires.
 
 To deploy your own: sign in to Render with GitHub, then open
-[render.com/deploy?repo=https://github.com/buds404/invotrack](https://render.com/deploy?repo=https://github.com/buds404/invotrack) and press **Deploy Blueprint**. On the free plan the demo sleeps after 15 minutes without visitors, so the first visit after that takes about a minute.
+[render.com/deploy?repo=https://github.com/buds404/invotrack](https://render.com/deploy?repo=https://github.com/buds404/invotrack) and press **Deploy Blueprint**. On the free plan the demo sleeps after 15 minutes without visitors, so the first visit after that takes about a minute. The live copy is at [invotrack-demo.onrender.com](https://invotrack-demo.onrender.com).
 
 ## Running without Docker
 
