@@ -1,28 +1,45 @@
+import { clsx } from "clsx";
 import { ArrowLeft, FilePlus2, FileText, Mail, Pencil, Phone, Trash2, UserX } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { ClientForm } from "../components/ClientForm";
+import { EmailProblem } from "../components/EmailProblem";
 import { InvoiceTable } from "../components/InvoiceBits";
 import { useNewInvoice } from "../components/Layout";
 import { useToast } from "../components/Toast";
 import { Button, Card, CardHeader, ConfirmDialog, EmptyState, Skeleton } from "../components/ui";
-import { formatDate, formatMoney } from "../lib/format";
+import { formatDate, formatMoney, plural } from "../lib/format";
 import { useClient, useCurrency, useDeleteClient, useInvoices, useSettings } from "../lib/queries";
+import { paymentHabit } from "../lib/status";
 import { initials } from "./Clients";
 
-function Stat({ label, value, tone }: { label: string; value: string; tone?: "bad" }) {
+function Stat({
+  label,
+  value,
+  tone,
+  sub,
+}: {
+  label: string;
+  value: string;
+  tone?: "bad" | "ok" | "neutral" | "muted";
+  sub?: string;
+}) {
+  const late = tone === "bad" && /[1-9]/.test(value);
   return (
     <div className="p-5">
       <div className="label-caps text-ink-3">{label}</div>
       <div
-        className={
-          "tabular mt-3 text-[26px] leading-8 font-semibold tracking-[-0.04em] " +
-          (tone === "bad" && Number(value.replace(/[^0-9.]/g, "")) > 0 ? "text-bad" : "")
-        }
+        className={clsx(
+          "tabular mt-3 text-[20px] leading-7 font-semibold tracking-[-0.03em] sm:text-[26px] sm:leading-8",
+          late && "text-bad",
+          tone === "ok" && "text-ok",
+          tone === "muted" && "text-ink-4",
+        )}
       >
         {value}
       </div>
+      {sub && <div className="mt-1 text-[12px] text-ink-3">{sub}</div>}
     </div>
   );
 }
@@ -58,6 +75,8 @@ export function ClientPage() {
     );
   }
 
+  const habit = paymentHabit(client.avg_days_late);
+
   return (
     <>
       <Link
@@ -67,8 +86,8 @@ export function ClientPage() {
         <ArrowLeft className="size-3.5" /> Clients
       </Link>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div className="flex items-end gap-4">
-          <span className="flex size-12 items-center justify-center rounded-full bg-ink text-[16px] font-semibold text-white">
+        <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-end">
+          <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-ink text-[16px] font-semibold text-white">
             {initials(client.name)}
           </span>
           <div>
@@ -83,6 +102,7 @@ export function ClientPage() {
                   <Phone className="size-3.5" /> {client.phone}
                 </span>
               )}
+              <span>Client since {formatDate(client.created_at.slice(0, 10))}</span>
             </div>
           </div>
         </div>
@@ -96,11 +116,25 @@ export function ClientPage() {
         </div>
       </div>
 
-      <Card className="mb-6 grid divide-y divide-line sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-        <Stat label="Outstanding" value={formatMoney(client.outstanding, currency)} />
-        <Stat label="Late" value={formatMoney(client.overdue_amount, currency)} tone="bad" />
-        <Stat label="Paid to date" value={formatMoney(client.paid_total, currency)} />
-        <Stat label="Client since" value={formatDate(client.created_at.slice(0, 10))} />
+      <EmailProblem
+        client={client}
+        action={
+          <Button size="sm" icon={<Pencil className="size-3.5" />} onClick={() => setEditing(true)}>
+            Fix the address
+          </Button>
+        }
+      />
+
+      <Card className="mb-6 grid grid-cols-2 sm:grid-cols-4 [&>*]:border-line [&>*:nth-child(-n+2)]:border-b [&>*:nth-child(odd)]:border-r sm:[&>*]:border-b-0 sm:[&>*:not(:last-child)]:border-r">
+        <Stat label="Outstanding" value={formatMoney(client.outstanding, currency, { cents: false })} />
+        <Stat label="Late" value={formatMoney(client.overdue_amount, currency, { cents: false })} tone="bad" />
+        <Stat label="Paid to date" value={formatMoney(client.paid_total, currency, { cents: false })} />
+        <Stat
+          label="Usually pays"
+          value={habit.label}
+          tone={habit.tone}
+          sub={client.paid_count ? `Average of ${plural(client.paid_count, "paid invoice")}` : undefined}
+        />
       </Card>
 
       <Card>

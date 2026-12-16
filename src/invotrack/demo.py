@@ -29,7 +29,7 @@ from invotrack.db.models import (
     User,
 )
 from invotrack.db.session import Database
-from invotrack.mailer import OutgoingEmail
+from invotrack.mailer import MailError, OutgoingEmail
 from invotrack.reminders import due_state, ensure_templates
 from invotrack.security import hash_password
 
@@ -43,7 +43,7 @@ DEMO_NAME = "Demo User"
 DEMO_CLIENTS = [
     ("Northwind Studio", "Maria Santos", "accounts@northwind.example"),
     ("Bluefin Logistics", "Paolo Reyes", "billing@bluefin.example"),
-    ("Harborview Dental Clinic", "Dr. Ana Cruz", "admin@harborview.example"),
+    ("Harborview Dental Clinic", "Dr. Ana Cruz", "admin@harborview-dental.invalid"),
     ("Summit Ridge Builders", "Jon Villanueva", "ap@summitridge.example"),
     ("Lumen Coffee Roasters", "Bea Lim", "hello@lumencoffee.example"),
     ("Pinecrest Academy", "Grace Navarro", "finance@pinecrest.example"),
@@ -63,7 +63,7 @@ DEMO_INVOICES = [
     (4, "INV-2026-1018", -30, "14250.00", "Loyalty card design", "paid", 21),
     (5, "INV-2026-1040", -20, "67500.00", "Enrolment form automation", "paid", 18),
     (5, "INV-2026-1065", 21, "67500.00", "Parent portal, phase 1", "open", None),
-    (6, "INV-2026-1012", -75, "8900.00", "Catalogue layout", "paid", 70),
+    (6, "INV-2026-1012", -75, "8900.00", "Catalogue layout", "paid", 78),
     (6, "INV-2026-1056", 9, "12400.00", "Print order tracker", "open", None),
     (1, "INV-2026-1009", -88, "41000.00", "Warehouse layout review", "paid", 80),
     (0, "INV-2026-1004", -110, "36000.00", "Brand identity refresh, phase 1", "paid", 104),
@@ -73,10 +73,15 @@ DEMO_INVOICES = [
 
 
 class DemoMailer:
-    """Accepts every message and sends nothing. The email log still records it."""
+    """Sends nothing. The email log still records every message.
 
-    def send(self, message: OutgoingEmail) -> None:  # noqa: ARG002 - nothing leaves the app
-        return None
+    Addresses on the reserved .invalid domain fail like a real bounce, so the demo can
+    show what happens when reminders can't reach a client.
+    """
+
+    def send(self, message: OutgoingEmail) -> None:
+        if message.to.lower().endswith(".invalid"):
+            raise MailError("The email server refused the recipient address")
 
 
 def seed_demo(session: Session, today: date) -> None:

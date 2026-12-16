@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { UserPlus, Users } from "lucide-react";
+import { MailWarning, UserPlus, Users } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 
@@ -7,6 +7,7 @@ import { ClientForm } from "../components/ClientForm";
 import { Button, Card, EmptyState, Input, PageHeader, Segmented, Skeleton } from "../components/ui";
 import { formatMoney, plural } from "../lib/format";
 import { useClients, useCurrency } from "../lib/queries";
+import { paymentHabit } from "../lib/status";
 
 const SORTS = [
   { value: "name", label: "Name" },
@@ -79,68 +80,127 @@ export function ClientsPage() {
               : "Add clients by hand, or import invoices from a CSV and clients are created for you."}
           </EmptyState>
         ) : (
-          <div className="scrollbar-thin overflow-x-auto">
-            <table className="w-full min-w-[720px] text-[13px]">
-              <thead className="label-caps border-b border-line text-left text-ink-3">
-                <tr>
-                  <th className="py-3 pr-4 pl-5 font-medium">Client</th>
-                  <th className="px-5 py-3 font-medium">Invoices</th>
-                  <th className="px-5 py-3 text-right font-medium">Outstanding</th>
-                  <th className="px-5 py-3 text-right font-medium">Late</th>
-                  <th className="py-3 pr-5 pl-4 text-right font-medium">Paid to date</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line">
-                {data?.items.map((client) => (
-                  <tr key={client.id} className="relative hover:bg-subtle">
-                    <td className="py-3 pr-4 pl-5">
-                      <Link
-                        to={`/clients/${client.id}`}
-                        className="flex items-center gap-3 after:absolute after:inset-0"
-                      >
-                        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fill-strong text-[12px] font-semibold text-ink-2">
-                          {initials(client.name)}
+          <>
+            {/* Phones: one compact row per client instead of a wide table. */}
+            <ul className="divide-y divide-line sm:hidden">
+              {data?.items.map((client) => {
+                const habit = paymentHabit(client.avg_days_late);
+                const late = Number(client.overdue_amount);
+                return (
+                  <li key={client.id}>
+                    <Link to={`/clients/${client.id}`} className="flex items-start gap-3 px-5 py-4 active:bg-subtle">
+                      <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fill-strong text-[12px] font-semibold text-ink-2">
+                        {initials(client.name)}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-medium">{client.name}</span>
+                        <span className={clsx("block text-[12px]", habit.tone === "bad" ? "text-bad" : "text-ink-3")}>
+                          {client.avg_days_late === null
+                            ? "No payments yet"
+                            : `Usually pays ${habit.label.toLowerCase()}`}
                         </span>
-                        <span className="min-w-0">
-                          <span className="block truncate font-medium">{client.name}</span>
-                          <span className="block truncate text-[12px] text-ink-3">
-                            {client.contact_name ? `${client.contact_name} · ` : ""}
-                            {client.email}
+                        {client.email_problem && (
+                          <span className="mt-0.5 inline-flex items-center gap-1 text-[12px] font-medium text-bad">
+                            <MailWarning className="size-3.5" aria-hidden /> Last email failed
                           </span>
+                        )}
+                      </span>
+                      <span className="shrink-0 text-right">
+                        <span className="tabular block font-semibold">
+                          {Number(client.outstanding)
+                            ? formatMoney(client.outstanding, currency, { cents: false })
+                            : "–"}
                         </span>
-                      </Link>
-                    </td>
-                    <td className="px-5 py-3 text-ink-2">
-                      {plural(client.invoice_count, "invoice")}
-                      {client.open_count > 0 && <span className="text-ink-4"> · {client.open_count} open</span>}
-                    </td>
-                    <td className="tabular px-5 py-3 text-right font-medium">
-                      {Number(client.outstanding) ? (
-                        formatMoney(client.outstanding, currency)
-                      ) : (
-                        <span className="text-ink-4">–</span>
-                      )}
-                    </td>
-                    <td
-                      className={clsx(
-                        "tabular px-5 py-3 text-right",
-                        Number(client.overdue_amount) ? "font-medium text-bad" : "text-ink-4",
-                      )}
-                    >
-                      {Number(client.overdue_amount) ? formatMoney(client.overdue_amount, currency) : "–"}
-                    </td>
-                    <td className="tabular py-3 pr-5 pl-4 text-right text-ink-2">
-                      {Number(client.paid_total) ? (
-                        formatMoney(client.paid_total, currency)
-                      ) : (
-                        <span className="text-ink-4">–</span>
-                      )}
-                    </td>
+                        {late > 0 && (
+                          <span className="tabular block text-[12px] font-medium text-bad">
+                            {formatMoney(late, currency, { cents: false })} late
+                          </span>
+                        )}
+                      </span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="scrollbar-thin hidden overflow-x-auto sm:block">
+              <table className="w-full min-w-[860px] text-[13px]">
+                <thead className="label-caps border-b border-line text-left text-ink-3">
+                  <tr>
+                    <th className="py-3 pr-4 pl-5 font-medium">Client</th>
+                    <th className="px-5 py-3 font-medium">Invoices</th>
+                    <th className="px-5 py-3 text-right font-medium">Outstanding</th>
+                    <th className="px-5 py-3 text-right font-medium">Late</th>
+                    <th className="px-5 py-3 font-medium">Usually pays</th>
+                    <th className="py-3 pr-5 pl-4 text-right font-medium">Paid to date</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {data?.items.map((client) => (
+                    <tr key={client.id} className="relative hover:bg-subtle">
+                      <td className="py-3 pr-4 pl-5">
+                        <Link
+                          to={`/clients/${client.id}`}
+                          className="flex items-center gap-3 after:absolute after:inset-0"
+                        >
+                          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-fill-strong text-[12px] font-semibold text-ink-2">
+                            {initials(client.name)}
+                          </span>
+                          <span className="min-w-0">
+                            <span className="block truncate font-medium">{client.name}</span>
+                            <span className="block truncate text-[12px] text-ink-3">
+                              {client.contact_name ? `${client.contact_name} · ` : ""}
+                              {client.email}
+                            </span>
+                            {client.email_problem && (
+                              <span className="mt-0.5 inline-flex items-center gap-1 text-[12px] font-medium text-bad">
+                                <MailWarning className="size-3.5" aria-hidden /> Last email failed
+                              </span>
+                            )}
+                          </span>
+                        </Link>
+                      </td>
+                      <td className="px-5 py-3 text-ink-2">
+                        {plural(client.invoice_count, "invoice")}
+                        {client.open_count > 0 && <span className="text-ink-4"> · {client.open_count} open</span>}
+                      </td>
+                      <td className="tabular px-5 py-3 text-right font-medium">
+                        {Number(client.outstanding) ? (
+                          formatMoney(client.outstanding, currency)
+                        ) : (
+                          <span className="text-ink-4">–</span>
+                        )}
+                      </td>
+                      <td
+                        className={clsx(
+                          "tabular px-5 py-3 text-right",
+                          Number(client.overdue_amount) ? "font-medium text-bad" : "text-ink-4",
+                        )}
+                      >
+                        {Number(client.overdue_amount) ? formatMoney(client.overdue_amount, currency) : "–"}
+                      </td>
+                      <td
+                        className={clsx(
+                          "px-5 py-3",
+                          { bad: "font-medium text-bad", ok: "text-ok", neutral: "text-ink-2", muted: "text-ink-4" }[
+                            paymentHabit(client.avg_days_late).tone
+                          ],
+                        )}
+                      >
+                        {paymentHabit(client.avg_days_late).label}
+                      </td>
+                      <td className="tabular py-3 pr-5 pl-4 text-right text-ink-2">
+                        {Number(client.paid_total) ? (
+                          formatMoney(client.paid_total, currency)
+                        ) : (
+                          <span className="text-ink-4">–</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </Card>
       {adding && (

@@ -234,7 +234,7 @@ export function Layout() {
 
   return (
     <NewInvoiceContext.Provider value={(clientId) => setNewInvoice({ clientId })}>
-      <div className="min-h-screen lg:grid lg:grid-cols-[80px_1fr]">
+      <div className="min-h-screen lg:grid lg:grid-cols-[80px_minmax(0,1fr)]">
         <aside className="sticky top-0 hidden h-screen lg:block">
           <Rail />
         </aside>

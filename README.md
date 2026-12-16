@@ -1,17 +1,24 @@
-# InvoTrack: Invoice Tracking and Automatic Payment Reminders
+# InvoTrack
 
 [![CI](https://github.com/buds404/invotrack/actions/workflows/ci.yml/badge.svg)](https://github.com/buds404/invotrack/actions/workflows/ci.yml)
 
-InvoTrack keeps track of the invoices you've sent and follows up on them for you. Every morning it checks each unpaid invoice, works out whether it's upcoming, due today or overdue, and sends a polite reminder email at the right moment. The tone gets firmer the longer an invoice stays unpaid. Reminders stop the moment you mark an invoice paid.
+**Invoice tracking that chases late payments for you.** InvoTrack checks every unpaid invoice each morning and sends a polite reminder at the right moment, firmer the longer it stays unpaid. It stops the moment you mark the invoice paid.
 
-It's free to run, self-hosted, and starts with one command.
+**Live demo: [invotrack-demo.onrender.com](https://invotrack-demo.onrender.com)** · sign-in details are on the login page, and the first visit after a quiet spell takes about a minute to wake up. All data is made up, no email is ever sent, and everything resets every night.
 
-![Today: the invoices that need you, with one-click actions, next to what you are owed](docs/screenshots/dashboard.png)
+![Today: what is late and by how much, then the invoices that need you](docs/screenshots/dashboard.png)
 
-## What it does
+## Why
 
-- **Clients and invoices.** Add them by hand, or import a spreadsheet (CSV). Every row is checked before anything is saved, and clients are created automatically from the email addresses in the file.
-- **A daily check.** At a set time each morning (08:00 by default), every open invoice is marked as upcoming, due soon, due today or overdue.
+Small businesses lose real money to invoices nobody follows up on. Following up by hand is awkward and easy to forget. InvoTrack does it on a schedule, keeps a record of every email, and puts what needs you first:
+
+1. **Is anyone late, and by how much?** The Today screen opens with the late total and how old it is.
+2. **What do I do about it?** A short list of late and due-today invoices, each with View and one-click Mark paid.
+3. **What did the app already do?** Last night's reminder check: what it checked, sent and failed.
+4. **How is the business doing?** Billed vs collected per month, who owes the most, and cash coming due this week.
+
+## Features
+
 - **Five reminder steps, each firmer than the last.**
 
   | When | Tone | Example subject |
@@ -22,23 +29,45 @@ It's free to run, self-hosted, and starts with one command.
   | 14 days late | Urgent | Second notice: invoice INV-1042 is 14 days overdue |
   | 30 days late | Final notice | Final notice: invoice INV-1042 is 30 days overdue |
 
-- **Never the same reminder twice.** Each step is sent once per invoice. A unique key in the database enforces this, so even two overlapping runs can't send a duplicate. If InvoTrack was switched off for a while, it sends only the most recent step instead of a burst of old ones.
-- **Editable emails.** Change the wording of any step with a live preview, insert placeholders such as `{{ amount }}` or `{{ days_overdue }}`, or turn a step off.
-- **Stops when you're paid.** Mark an invoice paid (or void) and its reminders stop. You can also pause reminders for a single invoice, or send one by hand.
-- **A "Today" screen that answers "what needs me".** Late and due-today invoices as a to-do list with one-click Mark paid, next to totals owed, late and collected, money collected per month, and the latest reminder emails.
-- **Safe to try.** Out of the box, every email goes to [Mailpit](https://mailpit.axllent.org/), a local test inbox at http://localhost:8025. Nothing reaches a real client until you add a real email account.
+- **Never the same reminder twice.** Each step is sent once per invoice. A unique key in the database enforces this, so even two overlapping runs can't send a duplicate. After downtime it sends only the most recent step, never a burst of old ones.
+- **Payment habits.** Every client shows how late they usually pay ("Usually pays 8 days late"), worked out from their paid invoices.
+- **Bounce warnings.** When the last email to a client fails, the client, their invoices and the Today list say so, with a shortcut to fix the address.
+- **Editable emails** with a live preview and placeholders such as `{{ amount }}` or `{{ days_overdue }}`. Any step can be turned off.
+- **CSV import** that checks every row before anything is saved, and creates clients from the email addresses in the file.
+- **Charts that answer a question:** late money by age, money due on each of the next 7 days, owed vs late, collected per month, and who owes the most.
+- **Works on a phone.** Tables turn into compact lists, and the Today list comes right after the totals.
+- **Safe to try.** Locally, every email goes to [Mailpit](https://mailpit.axllent.org/), a test inbox. The public demo sends nothing at all.
+
+## Tech stack
+
+| Layer | Built with |
+|---|---|
+| Back end | Python 3.11+, FastAPI, Pydantic, SQLAlchemy 2, Alembic |
+| Database | PostgreSQL (SQLite for a quick try and for the public demo) |
+| Scheduling | APScheduler, with a catch-up run if the app was off at reminder time |
+| Front end | React 19, TypeScript, Vite, Tailwind CSS 4, TanStack Query |
+| Security | Argon2id passwords, HttpOnly SameSite=Strict sessions, CSRF tokens, strict CSP, Host allow-list |
+| Delivery | Docker Compose (app, PostgreSQL, Mailpit), GitHub Actions CI on Python 3.11 to 3.13 with SQLite and PostgreSQL, Render for the demo |
 
 ## Screenshots
 
 | Invoices | Invoice detail and reminder schedule |
 |---|---|
 | ![Invoices](docs/screenshots/invoices.png) | ![Invoice detail](docs/screenshots/invoice.png) |
+| **Clients and how they pay** | **A client whose emails bounce** |
+| ![Clients](docs/screenshots/clients.png) | ![Client](docs/screenshots/client.png) |
 | **Reminder emails, with live preview** | **CSV import with row-by-row checks** |
 | ![Reminder emails](docs/screenshots/reminders.png) | ![CSV import](docs/screenshots/import.png) |
-| **Clients** | **Email activity** |
-| ![Client](docs/screenshots/client.png) | ![Email activity](docs/screenshots/activity.png) |
+| **Email activity** | **New invoice** |
+| ![Email activity](docs/screenshots/activity.png) | ![New invoice](docs/screenshots/new-invoice.png) |
 
-All screenshots use the fictional demo data from `invotrack demo`. No real company or person appears in this project.
+On a phone:
+
+| Today | Clients | Invoices |
+|---|---|---|
+| <img src="docs/screenshots/phone-today.png" width="260" alt="Today on a phone"> | <img src="docs/screenshots/phone-clients.png" width="260" alt="Clients on a phone"> | <img src="docs/screenshots/phone-invoices.png" width="260" alt="Invoices on a phone"> |
+
+All screenshots use made-up demo data. No real company or person appears in this project.
 
 ## Quick start (Docker)
 
@@ -164,7 +193,7 @@ flowchart LR
 - Data lives in a SQLite file inside the container. Nothing needs a separate database, and nothing expires.
 
 To deploy your own: sign in to Render with GitHub, then open
-[render.com/deploy?repo=https://github.com/buds404/invotrack](https://render.com/deploy?repo=https://github.com/buds404/invotrack) and press **Deploy Blueprint**. On the free plan the demo sleeps after 15 minutes without visitors, so the first visit after that takes about a minute.
+[render.com/deploy?repo=https://github.com/buds404/invotrack](https://render.com/deploy?repo=https://github.com/buds404/invotrack) and press **Deploy Blueprint**. On the free plan the demo sleeps after 15 minutes without visitors, so the first visit after that takes about a minute. The live copy is at [invotrack-demo.onrender.com](https://invotrack-demo.onrender.com).
 
 ## Running without Docker
 
@@ -199,6 +228,7 @@ src/invotrack/
   csv_import.py    CSV parsing and row checks
   mailer.py        SMTP delivery
   security.py      password hashing, session tokens, sign-in throttling
+  demo.py          demo data and the public demo mode
   db/              SQLAlchemy models and Alembic migrations
   web/             FastAPI app and API routes
 frontend/src/      React web app

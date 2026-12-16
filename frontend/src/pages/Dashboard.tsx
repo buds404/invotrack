@@ -56,14 +56,15 @@ function Tile({
       <div className={clsx("label-caps", tone === "bad" ? "text-bad" : "text-ink-3")}>{label}</div>
       <div
         className={clsx(
-          "tabular mt-2 text-[28px] leading-8 font-semibold tracking-[-0.03em]",
+          "tabular mt-2 text-[22px] leading-7 font-semibold tracking-[-0.03em] sm:text-[28px] sm:leading-8",
           tone === "bad" && "text-bad",
         )}
       >
         {value}
       </div>
       <div className="mt-1 text-[13px] text-ink-3">{sub}</div>
-      <div className="mt-auto pt-5">{children}</div>
+      {/* The small charts are left out on phones, so the "Needs you" list comes sooner. */}
+      <div className="mt-auto hidden pt-5 sm:block">{children}</div>
     </Link>
   );
 }
@@ -232,11 +233,16 @@ function QueueItem({
       <span className={clsx("w-1.5 shrink-0", late ? "bg-bad" : "bg-soon")} aria-hidden />
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-5 gap-y-3 p-5">
         <Link to={`/invoices/${invoice.id}`} className="min-w-0 flex-1 basis-64">
-          <div className={clsx("truncate text-[15px] font-semibold tracking-[-0.01em]", late && "text-bad")}>
+          <div className={clsx("text-[15px] font-semibold tracking-[-0.01em] sm:truncate", late && "text-bad")}>
             {headline(invoice, today)}
           </div>
-          <div className="mt-1 truncate text-[13px] text-ink-3">
-            {invoice.number} · {reminderLine(invoice, today)}
+          <div className="mt-1 text-[13px] text-ink-3 sm:truncate">
+            {invoice.number} ·{" "}
+            {invoice.client.email_problem ? (
+              <span className="font-medium text-bad">last email failed, check the address</span>
+            ) : (
+              reminderLine(invoice, today)
+            )}
           </div>
         </Link>
         <div className="tabular text-[18px] font-semibold tracking-[-0.02em]">{money(invoice.amount, currency)}</div>
@@ -508,7 +514,7 @@ export function DashboardPage() {
         </p>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Tile
           label="Late"
           value={money(data.overdue.amount, data.currency)}
@@ -548,7 +554,7 @@ export function DashboardPage() {
         </Tile>
       </div>
 
-      <div className="grid gap-8 xl:grid-cols-[1fr_360px]">
+      <div className="grid gap-8 xl:grid-cols-[1fr_360px] [&>*]:min-w-0">
         <NeedsYou data={data} late={late} soon={soon} loading={overdue.isLoading || dueSoon.isLoading} />
         <aside className="space-y-6">
           <Overnight data={data} />

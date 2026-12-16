@@ -250,7 +250,7 @@ export function ImportPage() {
           </div>
         </Card>
       ) : (
-        <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
+        <div className="grid gap-6 lg:grid-cols-[1fr_380px] [&>*]:min-w-0">
           <Card>
             <label
               htmlFor="csv-file"

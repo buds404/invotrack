@@ -25,7 +25,7 @@ from invotrack.web.schemas import (
     PayIn,
     RemindIn,
 )
-from invotrack.web.views import invoice_detail, invoices_out
+from invotrack.web.views import email_problems, invoice_detail, invoices_out
 
 router = APIRouter(prefix="/api", tags=["clients and invoices"])
 
@@ -57,6 +57,34 @@ def _client_stats():  # type: ignore[no-untyped-def]
             "paid_total"
         ),
     )
+
+
+def _payment_habits(db: DB, client_ids: list[int]) -> dict[int, tuple[float, int]]:
+    """Average days paid after the due date, and how many paid invoices that covers."""
+    days: dict[int, list[int]] = {}
+    rows = db.execute(
+        select(Invoice.client_id, Invoice.due_date, Invoice.paid_on).where(
+            Invoice.client_id.in_(client_ids),
+            Invoice.status == "paid",
+            Invoice.paid_on.is_not(None),
+        )
+    )
+    for client_id, due, paid_on in rows:
+        days.setdefault(client_id, []).append((paid_on - due).days)
+    return {cid: (round(sum(d) / len(d), 1), len(d)) for cid, d in days.items()}
+
+
+def _client_outs(db: DB, rows: list[tuple[Client, object]]) -> list[ClientOut]:
+    clients = [client for client, _ in rows]
+    habits = _payment_habits(db, [c.id for c in clients]) if clients else {}
+    problems = email_problems(db, clients) if clients else {}
+    items = []
+    for client, stats in rows:
+        out = _client_out(client, stats)
+        out.avg_days_late, out.paid_count = habits.get(client.id, (None, 0))
+        out.email_problem = problems.get(client.id)
+        items.append(out)
+    return items
 
 
 def _client_out(client: Client, stats) -> ClientOut:  # type: ignore[no-untyped-def]
@@ -117,7 +145,7 @@ def list_clients(
         "recent": [Client.created_at.desc()],
     }[sort]
     rows = db.execute(query.order_by(*order, Client.id)).all()
-    items = [_client_out(row[0], row) for row in rows]
+    items = _client_outs(db, [(row[0], row) for row in rows])
     return ClientList(items=items, total=len(items))
 
 
@@ -132,7 +160,7 @@ def _one_client_out(db: DB, client: Client) -> ClientOut:
     stats = db.execute(
         select(*_client_stats()).select_from(Invoice).where(Invoice.client_id == client.id)
     ).one()
-    return _client_out(client, stats)
+    return _client_outs(db, [(client, stats)])[0]
 
 
 @router.post("/clients", response_model=ClientOut, status_code=201)

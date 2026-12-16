@@ -6,10 +6,10 @@ from collections import defaultdict
 from collections.abc import Sequence
 from datetime import date, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from invotrack.db.models import EmailLog, Invoice, ReminderTemplate
+from invotrack.db.models import Client, EmailLog, Invoice, ReminderTemplate
 from invotrack.reminders import DEFAULT_STEPS, current_step, dedupe_key
 from invotrack.web.schemas import (
     ClientRef,
@@ -95,6 +95,34 @@ def invoice_out(
     )
 
 
+def email_problems(db: Session, clients: Sequence[Client]) -> dict[int, str]:
+    """Clients whose latest email to their current address failed."""
+    latest = (
+        select(
+            Invoice.client_id,
+            func.max(EmailLog.id).label("last_id"),
+        )
+        .join(EmailLog, EmailLog.invoice_id == Invoice.id)
+        .where(
+            Invoice.client_id.in_([c.id for c in clients]),
+            EmailLog.status.in_(["sent", "failed"]),
+        )
+        .group_by(Invoice.client_id)
+        .subquery()
+    )
+    rows = db.execute(
+        select(latest.c.client_id, EmailLog.status, EmailLog.to_email, EmailLog.error).join(
+            EmailLog, EmailLog.id == latest.c.last_id
+        )
+    )
+    emails = {c.id: c.email.lower() for c in clients}
+    problems: dict[int, str] = {}
+    for client_id, status, to_email, error in rows:
+        if status == "failed" and to_email.lower() == emails.get(client_id):
+            problems[client_id] = error or "The last email to this address could not be sent"
+    return problems
+
+
 def invoices_out(db: Session, invoices: Sequence[Invoice], today: date) -> list[InvoiceOut]:
     ids = [inv.id for inv in invoices]
     logs: dict[int, list[EmailLog]] = defaultdict(list)
@@ -102,7 +130,11 @@ def invoices_out(db: Session, invoices: Sequence[Invoice], today: date) -> list[
         for log in db.scalars(select(EmailLog).where(EmailLog.invoice_id.in_(ids))):
             logs[log.invoice_id].append(log)
     enabled = enabled_kinds(db)
-    return [invoice_out(inv, logs[inv.id], enabled, today) for inv in invoices]
+    problems = email_problems(db, list({inv.client.id: inv.client for inv in invoices}.values()))
+    items = [invoice_out(inv, logs[inv.id], enabled, today) for inv in invoices]
+    for item in items:
+        item.client.email_problem = problems.get(item.client.id)
+    return items
 
 
 def email_out(log: EmailLog) -> EmailOut:
@@ -123,6 +155,7 @@ def invoice_detail(db: Session, invoice: Invoice, today: date) -> InvoiceDetail:
     )
     enabled = enabled_kinds(db)
     base = invoice_out(invoice, logs, enabled, today)
+    base.client.email_problem = email_problems(db, [invoice.client]).get(invoice.client.id)
     return InvoiceDetail(
         **base.model_dump(),
         emails=[EmailOut.model_validate(log) for log in logs],
