@@ -25,17 +25,41 @@ export function useNewInvoice() {
   return useContext(NewInvoiceContext);
 }
 
-export function AppIcon({ className = "size-8" }: { className?: string }) {
+/**
+ * The InvoTrack mark: an arrow that loops around a check mark, a payment coming full circle.
+ * `framed` draws it on its own teal tile (app icon, sign-in); unframed it sits on the teal rail.
+ */
+export function AppIcon({ className = "size-8", framed = true }: { className?: string; framed?: boolean }) {
   return (
     <svg viewBox="0 0 32 32" className={className} aria-hidden>
-      <rect width="32" height="32" rx="9" className="fill-white" />
+      {framed && <rect width="32" height="32" rx="9" className="fill-rail" />}
+      <path d="M23.2 11.2A8.6 8.6 0 1 0 24.6 17" fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" />
       <path
-        d="M10.5 7.5h11a1 1 0 0 1 1 1v16.2l-2.2-1.4-2.1 1.4-2.2-1.4-2.2 1.4-2.1-1.4-2.2 1.4V8.5a1 1 0 0 1 1-1Z"
-        className="fill-rail"
+        d="M24.8 7.4v4.8H20"
+        fill="none"
+        stroke="#fff"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
-      <path d="M13 12.5h6M13 16h6" className="stroke-white" strokeWidth="1.6" strokeLinecap="round" />
-      <path d="M13 19.5h3.5" className="stroke-accent" strokeWidth="1.6" strokeLinecap="round" />
+      <path
+        d="M11.8 16.4l3 3 5.4-5.8"
+        fill="none"
+        className="stroke-accent"
+        strokeWidth="2.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
+  );
+}
+
+/** The wordmark: "invo" in ink, "track" in the brand's darker mint. */
+export function Wordmark({ className, onDark = false }: { className?: string; onDark?: boolean }) {
+  return (
+    <span className={clsx("font-semibold tracking-[-0.04em]", onDark ? "text-white" : "text-ink", className)}>
+      invo<span className={onDark ? "text-accent" : "text-accent-ink"}>track</span>
+    </span>
   );
 }
 
@@ -48,7 +72,7 @@ const NAV: NavItem[] = [
   { to: "/activity", label: "Activity", icon: Send },
 ];
 
-/** The dark navigation rail. Icons with short labels; the current page sits on a marigold tile. */
+/** The dark navigation rail. Icons with short labels; the current page sits on a mint tile. */
 function Rail({ onNavigate }: { onNavigate?: () => void }) {
   const dashboard = useDashboard();
   const { user, version, signOut } = useAuth();
@@ -57,7 +81,7 @@ function Rail({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <nav className="flex h-full flex-col items-center bg-rail py-5 text-white" aria-label="Main">
       <NavLink to="/" onClick={onNavigate} aria-label="InvoTrack home" className="mb-7">
-        <AppIcon className="size-9" />
+        <AppIcon className="size-10" framed={false} />
       </NavLink>
       <ul className="flex flex-col gap-2">
         {NAV.map((item) => (
@@ -185,7 +209,7 @@ function GlobalSearch() {
         placeholder="Search invoices"
         aria-label="Search invoices"
         maxLength={100}
-        className="h-9 w-full rounded-lg border border-line bg-surface pr-9 pl-8 text-[14px] placeholder:text-ink-4 focus:border-accent focus:shadow-[0_0_0_3px_rgb(224_154_26/0.25)] focus:outline-none"
+        className="h-9 w-full rounded-lg border border-line bg-surface pr-9 pl-8 text-[14px] placeholder:text-ink-4 focus:border-accent focus:shadow-[0_0_0_3px_rgb(63_191_155/0.3)] focus:outline-none"
       />
       <Kbd className="absolute top-1/2 right-2 -translate-y-1/2">/</Kbd>
     </form>

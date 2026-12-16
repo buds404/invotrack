@@ -98,7 +98,7 @@ export function ClientPage() {
 
       <Card className="mb-6 grid divide-y divide-line sm:grid-cols-4 sm:divide-x sm:divide-y-0">
         <Stat label="Outstanding" value={formatMoney(client.outstanding, currency)} />
-        <Stat label="Overdue" value={formatMoney(client.overdue_amount, currency)} tone="bad" />
+        <Stat label="Late" value={formatMoney(client.overdue_amount, currency)} tone="bad" />
         <Stat label="Paid to date" value={formatMoney(client.paid_total, currency)} />
         <Stat label="Client since" value={formatDate(client.created_at.slice(0, 10))} />
       </Card>

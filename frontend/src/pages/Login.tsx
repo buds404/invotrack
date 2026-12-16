@@ -1,7 +1,7 @@
 import { LockKeyhole } from "lucide-react";
 import { useState } from "react";
 
-import { AppIcon } from "../components/Layout";
+import { AppIcon, Wordmark } from "../components/Layout";
 import { Button, Field, Input } from "../components/ui";
 import { ApiError, send } from "../lib/api";
 import type { AuthState } from "../lib/types";
@@ -36,10 +36,11 @@ export function LoginPage({ setup, onSignedIn }: { setup: boolean; onSignedIn: (
     <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-5 py-12">
       <div className="w-full max-w-[380px]">
         <div className="mb-8 flex flex-col items-center text-center">
-          <span className="inline-flex rounded-2xl bg-rail p-2.5">
-            <AppIcon className="size-10" />
-          </span>
-          <h1 className="mt-5 text-[26px] leading-8 font-semibold tracking-[-0.03em]">
+          <div className="flex items-center gap-3">
+            <AppIcon className="size-12" />
+            <Wordmark className="text-[32px] leading-none" />
+          </div>
+          <h1 className="mt-6 text-[22px] leading-7 font-semibold tracking-[-0.02em]">
             {setup ? "Set up InvoTrack" : "Sign in to InvoTrack"}
           </h1>
           <p className="mt-1.5 text-[14px] leading-5 text-ink-3">

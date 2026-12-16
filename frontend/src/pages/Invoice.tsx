@@ -393,7 +393,7 @@ export function InvoicePage() {
                 Edit
               </Button>
               <Button
-                className="ml-auto border-0! bg-accent! text-rail! hover:bg-[#eaa935]!"
+                className="ml-auto border-0! bg-accent! text-rail! hover:bg-[#5fd0b0]!"
                 icon={<Check className="size-4" />}
                 onClick={() => setDialog("pay")}
               >
@@ -406,7 +406,7 @@ export function InvoicePage() {
                 Edit
               </Button>
               <Button
-                className="ml-auto border-0! bg-accent! text-rail! hover:bg-[#eaa935]!"
+                className="ml-auto border-0! bg-accent! text-rail! hover:bg-[#5fd0b0]!"
                 icon={<RotateCcw className="size-3.5" />}
                 loading={action.isPending}
                 onClick={() =>

@@ -10,10 +10,10 @@ import { formatMoney } from "../lib/format";
 import { useCurrency, useInvoices, useSettings } from "../lib/queries";
 import type { InvoiceView } from "../lib/types";
 
-const VIEWS: { value: InvoiceView; label: string }[] = [
+const VIEWS: { value: InvoiceView; label: string; tone?: "bad" }[] = [
   { value: "all", label: "All" },
   { value: "open", label: "Open" },
-  { value: "overdue", label: "Overdue" },
+  { value: "overdue", label: "Late", tone: "bad" },
   { value: "due_soon", label: "Due soon" },
   { value: "paid", label: "Paid" },
   { value: "void", label: "Void" },

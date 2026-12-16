@@ -14,7 +14,7 @@ export function invoiceStatus(invoice: Pick<Invoice, "status" | "due_state" | "d
   if (status === "void") return { label: "Void", tone: "muted" };
   const due: DueState = invoice.due_state;
   if (due === "overdue")
-    return { label: `Overdue ${invoice.days_overdue} ${invoice.days_overdue === 1 ? "day" : "days"}`, tone: "bad" };
+    return { label: `${invoice.days_overdue} ${invoice.days_overdue === 1 ? "day" : "days"} late`, tone: "bad" };
   if (due === "due_today") return { label: "Due today", tone: "soon" };
   if (due === "due_soon") return { label: "Due soon", tone: "soon" };
   return { label: "Upcoming", tone: "neutral" };

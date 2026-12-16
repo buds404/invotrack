@@ -154,7 +154,7 @@ export function Spinner({ className }: { className?: string }) {
 // ------------------------------------------------------------------ Forms
 
 const FIELD =
-  "w-full rounded-lg border border-line-strong bg-surface text-[14px] text-ink transition-[border-color,box-shadow] placeholder:text-ink-4 focus:border-accent focus:shadow-[0_0_0_3px_rgb(224_154_26/0.25)] focus:outline-none disabled:bg-subtle disabled:text-ink-3";
+  "w-full rounded-lg border border-line-strong bg-surface text-[14px] text-ink transition-[border-color,box-shadow] placeholder:text-ink-4 focus:border-accent focus:shadow-[0_0_0_3px_rgb(63_191_155/0.3)] focus:outline-none disabled:bg-subtle disabled:text-ink-3";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { invalid?: boolean }>(
   function Input({ className, invalid, ...rest }, ref) {
@@ -164,7 +164,7 @@ export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputE
         className={clsx(
           FIELD,
           "h-9 px-3",
-          invalid && "border-bad! focus:shadow-[0_0_0_3px_rgb(194_55_43/0.18)]!",
+          invalid && "border-bad! focus:shadow-[0_0_0_3px_rgb(217_45_32/0.18)]!",
           className,
         )}
         {...rest}
@@ -265,14 +265,14 @@ export function Switch({
   );
 }
 
-/** Filter chips: the selected one is filled with charcoal. */
+/** Filter chips: the selected one is filled with dark ink. */
 export function Segmented<T extends string>({
   value,
   options,
   onChange,
 }: {
   value: T;
-  options: { value: T; label: string; count?: number }[];
+  options: { value: T; label: string; count?: number; tone?: "bad" }[];
   onChange: (value: T) => void;
 }) {
   return (
@@ -293,7 +293,16 @@ export function Segmented<T extends string>({
         >
           {option.label}
           {option.count !== undefined && (
-            <span className={clsx("tabular", value === option.value ? "text-white/60" : "text-ink-4")}>
+            <span
+              className={clsx(
+                "tabular",
+                value === option.value
+                  ? "text-white/70"
+                  : option.tone === "bad" && option.count
+                    ? "font-semibold text-bad"
+                    : "text-ink-4",
+              )}
+            >
               {option.count}
             </span>
           )}
@@ -472,7 +481,7 @@ export function ConfirmDialog({
           <Button onClick={onClose}>Cancel</Button>
           <Button
             variant="primary"
-            className={danger ? "bg-bad! hover:bg-[#a52c22]!" : undefined}
+            className={danger ? "bg-bad! hover:bg-[#b42318]!" : undefined}
             loading={loading}
             onClick={onConfirm}
             autoFocus

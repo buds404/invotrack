@@ -24,21 +24,30 @@ export function niceMax(value: number): number {
 }
 
 /** Grouped bars: invoiced vs collected per month. One axis, thin bars, hover for values. */
-export function MonthlyChart({ points, currency }: { points: Point[]; currency: string }) {
+export function MonthlyChart({
+  points,
+  currency,
+  width = 560,
+  height = 200,
+}: {
+  points: Point[];
+  currency: string;
+  /** Drawing size in SVG units. Match it roughly to the space the chart gets so text stays at its real size. */
+  width?: number;
+  height?: number;
+}) {
   const [hover, setHover] = useState<number | null>(null);
   const values = points.flatMap((p) => [Number(p.invoiced), Number(p.collected)]);
   const max = niceMax(Math.max(0, ...values));
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * max);
 
-  const width = 560;
-  const height = 200;
   const left = 52;
   const bottom = 24;
   const top = 8;
   const plotW = width - left - 8;
   const plotH = height - bottom - top;
   const group = plotW / Math.max(1, points.length);
-  const barW = Math.min(18, group / 4);
+  const barW = Math.min(24, group / 4);
   const y = (v: number) => top + plotH - (v / max) * plotH;
 
   return (
@@ -60,7 +69,14 @@ export function MonthlyChart({ points, currency }: { points: Point[]; currency: 
       >
         {ticks.map((t) => (
           <g key={t}>
-            <line x1={left} x2={width - 8} y1={y(t)} y2={y(t)} stroke="var(--color-line)" strokeDasharray={t === 0 ? undefined : "2 4"} />
+            <line
+              x1={left}
+              x2={width - 8}
+              y1={y(t)}
+              y2={y(t)}
+              stroke="var(--color-line)"
+              strokeDasharray={t === 0 ? undefined : "2 4"}
+            />
             <text x={left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-ink-4 text-[10.5px]">
               {formatMoney(t, currency, { compact: true })}
             </text>
@@ -70,18 +86,18 @@ export function MonthlyChart({ points, currency }: { points: Point[]; currency: 
           const cx = left + group * i + group / 2;
           return (
             <g key={p.month} onMouseEnter={() => setHover(i)}>
-              <rect x={cx - group / 2} y={top} width={group} height={plotH} fill={hover === i ? "rgb(0 0 0 / 0.03)" : "transparent"} />
+              <rect
+                x={cx - group / 2}
+                y={top}
+                width={group}
+                height={plotH}
+                fill={hover === i ? "rgb(0 0 0 / 0.03)" : "transparent"}
+              />
               {SERIES.map((s, si) => {
                 const v = Number(p[s.key]);
                 const h = Math.max(v > 0 ? 2 : 0, (v / max) * plotH);
                 const x = cx + (si === 0 ? -barW - 1 : 1);
-                return (
-                  <path
-                    key={s.key}
-                    d={roundedTop(x, top + plotH - h, barW, h, Math.min(4, h))}
-                    fill={s.color}
-                  />
-                );
+                return <path key={s.key} d={roundedTop(x, top + plotH - h, barW, h, Math.min(4, h))} fill={s.color} />;
               })}
               <text x={cx} y={height - 6} textAnchor="middle" className="fill-ink-3 text-[11px]">
                 {monthLabel(p.month)}

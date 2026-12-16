@@ -86,7 +86,7 @@ export function ClientsPage() {
                   <th className="py-3 pr-4 pl-5 font-medium">Client</th>
                   <th className="px-5 py-3 font-medium">Invoices</th>
                   <th className="px-5 py-3 text-right font-medium">Outstanding</th>
-                  <th className="px-5 py-3 text-right font-medium">Overdue</th>
+                  <th className="px-5 py-3 text-right font-medium">Late</th>
                   <th className="py-3 pr-5 pl-4 text-right font-medium">Paid to date</th>
                 </tr>
               </thead>
