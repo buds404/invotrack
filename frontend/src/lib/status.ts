@@ -27,3 +27,19 @@ export const STEP_SHORT: Record<string, string> = {
   overdue_14: "14 days late",
   overdue_30: "30 days late",
 };
+
+/**
+ * "12 days late", "On time", "3 days early": how a client usually pays.
+ * Only a habit of a week or more late is red, so a slow payer stands out from the rest.
+ */
+export function paymentHabit(avgDaysLate: number | null): {
+  label: string;
+  tone: "bad" | "ok" | "neutral" | "muted";
+} {
+  if (avgDaysLate === null) return { label: "No payments yet", tone: "muted" };
+  const days = Math.round(Math.abs(avgDaysLate));
+  if (days === 0) return { label: "On time", tone: "ok" };
+  const unit = days === 1 ? "day" : "days";
+  if (avgDaysLate < 0) return { label: `${days} ${unit} early`, tone: "ok" };
+  return { label: `${days} ${unit} late`, tone: days >= 7 ? "bad" : "neutral" };
+}

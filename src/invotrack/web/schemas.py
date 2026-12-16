@@ -109,6 +109,7 @@ class ClientRef(BaseModel):
     id: int
     name: str
     email: str
+    email_problem: str | None = None
 
 
 class ClientOut(BaseModel):
@@ -126,6 +127,13 @@ class ClientOut(BaseModel):
     overdue_count: int = 0
     overdue_amount: Decimal = Decimal("0")
     paid_total: Decimal = Decimal("0")
+    # Payment habit: average days paid after the due date (negative = early), over the
+    # invoices that have a payment date. None until the first one is paid.
+    avg_days_late: float | None = None
+    paid_count: int = 0
+    # Set when the latest email to the client's current address failed, so reminders
+    # are probably not reaching them.
+    email_problem: str | None = None
 
 
 class ClientList(BaseModel):

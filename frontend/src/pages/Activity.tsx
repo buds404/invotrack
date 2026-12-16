@@ -54,7 +54,7 @@ export function ActivityPage() {
           </Button>
         }
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_340px]">
+      <div className="grid gap-6 xl:grid-cols-[1fr_340px] [&>*]:min-w-0">
         <Card>
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
             <Segmented

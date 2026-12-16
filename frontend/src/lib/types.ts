@@ -20,6 +20,8 @@ export interface ClientRef {
   id: number;
   name: string;
   email: string;
+  /** Set when the latest email to this address failed, so reminders aren't reaching them. */
+  email_problem?: string | null;
 }
 
 export interface Client extends ClientRef {
@@ -33,6 +35,9 @@ export interface Client extends ClientRef {
   overdue_count: number;
   overdue_amount: string;
   paid_total: string;
+  /** Average days paid after the due date (negative = early). Null until something is paid. */
+  avg_days_late: number | null;
+  paid_count: number;
 }
 
 export interface ClientInput {

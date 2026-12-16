@@ -18,6 +18,7 @@ import { useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 
 import { EmailDialog } from "../components/EmailDialog";
+import { EmailProblem } from "../components/EmailProblem";
 import { InvoiceStatusBadge, PayDialog } from "../components/InvoiceBits";
 import { InvoiceForm } from "../components/InvoiceForm";
 import { useToast } from "../components/Toast";
@@ -234,7 +235,7 @@ export function InvoicePage() {
   const darkButton = "border-0! bg-white/10! text-white! hover:bg-white/20!";
 
   return (
-    <div className="grid gap-6 xl:grid-cols-[320px_1fr]">
+    <div className="grid gap-6 xl:grid-cols-[320px_1fr] [&>*]:min-w-0">
       <InvoiceList currentId={invoice.id} today={today} currency={currency} />
 
       <div className="min-w-0">
@@ -265,6 +266,19 @@ export function InvoicePage() {
           {verb} <span className="tabular">{formatMoney(invoice.amount, currency, { cents: false })}</span>
         </h1>
         <p className={clsx("mt-1 text-[15px] font-medium", late ? "text-bad" : "text-ink-3")}>{statusLine}</p>
+
+        {open && (
+          <div className="mt-6 [&>div]:mb-0">
+            <EmailProblem
+              client={invoice.client}
+              action={
+                <Link to={`/clients/${invoice.client.id}`}>
+                  <Button size="sm">Check the client</Button>
+                </Link>
+              }
+            />
+          </div>
+        )}
 
         <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
           <Fact label="Issued" value={formatDate(invoice.issue_date)} />

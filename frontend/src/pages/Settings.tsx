@@ -152,16 +152,24 @@ export function SettingsPage() {
                 items={[
                   { label: "From", value: s.mail_from },
                   { label: "Reply-To", value: s.mail_reply_to || <span className="text-ink-4">Same as From</span> },
-                  {
-                    label: "SMTP server",
-                    value: (
-                      <span>
-                        {s.smtp_host}:{s.smtp_port}
-                      </span>
-                    ),
-                  },
-                  { label: "Encryption", value: s.smtp_security === "none" ? "None" : s.smtp_security.toUpperCase() },
-                  { label: "Sign-in", value: s.smtp_auth ? "Username and password (hidden)" : "None" },
+                  // The demo has no mail server, so its connection details mean nothing there.
+                  ...(s.demo_mode
+                    ? []
+                    : [
+                        {
+                          label: "SMTP server",
+                          value: (
+                            <span>
+                              {s.smtp_host}:{s.smtp_port}
+                            </span>
+                          ),
+                        },
+                        {
+                          label: "Encryption",
+                          value: s.smtp_security === "none" ? "None" : s.smtp_security.toUpperCase(),
+                        },
+                        { label: "Sign-in", value: s.smtp_auth ? "Username and password (hidden)" : "None" },
+                      ]),
                 ]}
               />
               <form
@@ -224,7 +232,13 @@ export function SettingsPage() {
             title="Your account"
             description={`Signed in as ${user.name} (${user.email})`}
           >
-            <PasswordForm />
+            {s?.demo_mode ? (
+              <p className="px-5 py-4 text-[13px] text-ink-3">
+                Everyone shares this demo account, so its password can't be changed.
+              </p>
+            ) : (
+              <PasswordForm />
+            )}
           </Section>
         </div>
       </div>

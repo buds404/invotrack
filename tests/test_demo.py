@@ -43,6 +43,9 @@ def test_reset_replaces_everything_with_demo_data(settings, db, mailer) -> None:
         assert session.scalar(select(func.count(Client.id))) == len(DEMO_CLIENTS)
         assert session.scalar(select(func.count(Invoice.id))) == len(DEMO_INVOICES)
         assert session.scalar(select(func.count(EmailLog.id))) > 0
+        # One demo client has a bouncing address, to show the warning.
+        statuses = set(session.scalars(select(EmailLog.status)))
+        assert statuses == {"sent", "failed"}
     assert mailer.sent == []
 
 

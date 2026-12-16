@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { formatMoney, monthLabel } from "../lib/format";
 
@@ -27,16 +27,29 @@ export function niceMax(value: number): number {
 export function MonthlyChart({
   points,
   currency,
-  width = 560,
+  width: initialWidth = 560,
   height = 200,
 }: {
   points: Point[];
   currency: string;
-  /** Drawing size in SVG units. Match it roughly to the space the chart gets so text stays at its real size. */
+  /** Starting size in SVG units, used until the real width is measured. */
   width?: number;
   height?: number;
 }) {
   const [hover, setHover] = useState<number | null>(null);
+  // Draw at the width the chart actually gets, so labels stay at their real size on any screen.
+  const box = useRef<HTMLDivElement>(null);
+  const [measured, setMeasured] = useState<number | null>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setMeasured(Math.max(280, Math.round(entry.contentRect.width)));
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const width = measured ?? initialWidth;
   const values = points.flatMap((p) => [Number(p.invoiced), Number(p.collected)]);
   const max = niceMax(Math.max(0, ...values));
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) => f * max);
@@ -51,7 +64,7 @@ export function MonthlyChart({
   const y = (v: number) => top + plotH - (v / max) * plotH;
 
   return (
-    <div className="relative">
+    <div className="relative" ref={box}>
       <div className="mb-3 flex items-center gap-4 text-[12px] text-ink-2">
         {SERIES.map((s) => (
           <span key={s.key} className="inline-flex items-center gap-1.5">

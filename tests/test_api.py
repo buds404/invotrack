@@ -312,3 +312,36 @@ def test_settings_never_show_secrets(client):
 def test_spa_fallback_and_api_404(anon):
     assert anon.get("/invoices/12").status_code == 200
     assert anon.get("/api/nope").status_code == 404
+
+
+def test_client_payment_habit(client, db):
+    paid_late = add_invoice(db, "H-1", TODAY - timedelta(days=30))
+    paid_early = add_invoice(db, "H-2", TODAY - timedelta(days=10))
+    add_invoice(db, "H-3", TODAY + timedelta(days=5))  # open: not counted
+    client.post(
+        f"/api/invoices/{paid_late}/pay",
+        json={"paid_on": str(TODAY - timedelta(days=18))},  # 12 days late
+    )
+    client.post(
+        f"/api/invoices/{paid_early}/pay",
+        json={"paid_on": str(TODAY - timedelta(days=12))},  # 2 days early
+    )
+    row = client.get("/api/clients").json()["items"][0]
+    assert row["avg_days_late"] == 5.0 and row["paid_count"] == 2
+    assert client.get(f"/api/clients/{row['id']}").json()["avg_days_late"] == 5.0
+
+
+def test_failed_email_flags_the_client_until_the_address_changes(client, db, mailer):
+    invoice_id = add_invoice(db, "F-1", TODAY)
+    mailer.fail_next = 1
+    client.post("/api/reminders/run")
+    row = client.get("/api/clients").json()["items"][0]
+    assert row["email_problem"]
+    detail = client.get(f"/api/invoices/{invoice_id}").json()
+    assert detail["client"]["email_problem"] == row["email_problem"]
+    listed = client.get("/api/invoices").json()["items"][0]
+    assert listed["client"]["email_problem"] == row["email_problem"]
+
+    body = {"name": "Client Co", "email": "fixed@client.example"}
+    client.put(f"/api/clients/{row['id']}", json=body)
+    assert client.get(f"/api/clients/{row['id']}").json()["email_problem"] is None
