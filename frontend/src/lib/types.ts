@@ -12,6 +12,8 @@ export interface AuthState {
   user: User | null;
   csrf_token: string | null;
   version: string;
+  /** Only in the public demo: the shared sign-in for the made-up data. */
+  demo?: { email: string; password: string } | null;
 }
 
 export interface ClientRef {
@@ -238,6 +240,7 @@ export interface AppSettings {
   mail_from: string;
   mail_reply_to: string | null;
   mail_is_test_inbox: boolean;
+  demo_mode: boolean;
   secure_cookies: boolean;
   version: string;
 }

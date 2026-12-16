@@ -240,6 +240,7 @@ def settings_info(_: CurrentUser, ctx: Ctx) -> SettingsOut:
         mail_from=s.mail_from,
         mail_reply_to=s.mail_reply_to,
         mail_is_test_inbox=s.mail_is_test_inbox,
+        demo_mode=s.demo_mode,
         secure_cookies=s.secure_cookies,
         version=__version__,
     )

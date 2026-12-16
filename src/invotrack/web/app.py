@@ -81,6 +81,17 @@ def start_scheduler(ctx: AppContext) -> Any:
         coalesce=True,
         misfire_grace_time=6 * 3600,
     )
+    if s.demo_mode:
+        from invotrack.demo import reset_demo
+
+        scheduler.add_job(
+            reset_demo,
+            CronTrigger(hour=s.demo_reset_hour, minute=0, timezone=s.tz),
+            id="demo-reset",
+            args=[ctx.db, s],
+            max_instances=1,
+            coalesce=True,
+        )
     scheduler.start()
 
     # Catch up if the app was off at reminder time today.
@@ -108,6 +119,11 @@ def create_app(
 ) -> FastAPI:
     settings = settings or get_settings()
     db = db or Database(settings.database_url)
+    if settings.demo_mode:
+        from invotrack.demo import DemoMailer
+
+        # A public demo never sends email, whatever SMTP settings are present.
+        mailer = DemoMailer()
     ctx = AppContext(
         settings=settings,
         db=db,
@@ -119,6 +135,10 @@ def create_app(
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
         db.migrate()
+        if settings.demo_mode:
+            from invotrack.demo import reset_demo
+
+            reset_demo(db, settings)
         with db.session() as session:
             ensure_templates(session)
         if use_scheduler:
@@ -143,7 +163,7 @@ def create_app(
     app.state.ctx = ctx
     app.add_middleware(
         TrustedHostMiddleware,
-        allowed_hosts=[h.strip() for h in settings.allowed_hosts.split(",") if h.strip()],
+        allowed_hosts=settings.host_names,
     )
 
     @app.middleware("http")

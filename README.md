@@ -153,6 +153,19 @@ flowchart LR
 - **Strict HTTP headers**: Content-Security-Policy, no framing, no MIME sniffing, no referrer, and a Host allow-list against DNS rebinding.
 - **Locked-down containers**: the app runs as a non-root user on a read-only file system with all Linux capabilities dropped. Only the app (port 8000) and the test inbox (8025) are published, and only on 127.0.0.1. The database isn't reachable from outside Docker.
 
+## Public demo
+
+`render.yaml` deploys a public demo to [Render](https://render.com) on the free plan. In demo mode (`INVOTRACK_DEMO_MODE=true`):
+
+- The login page shows a shared demo sign-in. It only unlocks made-up data.
+- **No email is ever sent**, whatever SMTP settings are present. Reminders are written to Email activity so visitors can read them.
+- All data is wiped and refilled on every start and every night at 3 AM, so whatever visitors change disappears.
+- Creating accounts and changing the password are refused.
+- Data lives in a SQLite file inside the container. Nothing needs a separate database, and nothing expires.
+
+To deploy your own: sign in to Render with GitHub, then open
+[render.com/deploy?repo=https://github.com/buds404/invotrack](https://render.com/deploy?repo=https://github.com/buds404/invotrack) and press **Deploy Blueprint**. On the free plan the demo sleeps after 15 minutes without visitors, so the first visit after that takes about a minute.
+
 ## Running without Docker
 
 ```bash

@@ -64,10 +64,25 @@ function PasswordForm() {
       }}
     >
       <Field label="Current password" htmlFor="pw-current">
-        <Input id="pw-current" type="password" autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} required />
+        <Input
+          id="pw-current"
+          type="password"
+          autoComplete="current-password"
+          value={current}
+          onChange={(e) => setCurrent(e.target.value)}
+          required
+        />
       </Field>
       <Field label="New password" htmlFor="pw-new">
-        <Input id="pw-new" type="password" autoComplete="new-password" minLength={10} value={next} onChange={(e) => setNext(e.target.value)} required />
+        <Input
+          id="pw-new"
+          type="password"
+          autoComplete="new-password"
+          minLength={10}
+          value={next}
+          onChange={(e) => setNext(e.target.value)}
+          required
+        />
       </Field>
       <Button type="submit" loading={busy}>
         Change password
@@ -77,7 +92,9 @@ function PasswordForm() {
           {error}
         </p>
       ) : (
-        <p className="text-[13px] text-ink-3 sm:col-span-3">At least 10 characters. Changing it signs out every other browser.</p>
+        <p className="text-[13px] text-ink-3 sm:col-span-3">
+          At least 10 characters. Changing it signs out every other browser.
+        </p>
       )}
     </form>
   );
@@ -96,22 +113,35 @@ export function SettingsPage() {
         title="Settings"
         description={
           <>
-            Business, email and schedule settings come from the <span className="font-medium text-ink-2">.env</span> file, so
-            secrets never pass through the browser. Edit it and restart to change them.
+            Business, email and schedule settings come from the <span className="font-medium text-ink-2">.env</span>{" "}
+            file, so secrets never pass through the browser. Edit it and restart to change them.
           </>
         }
       />
       <div className="grid gap-6 lg:grid-cols-2">
-        <Section icon={<Mail className="size-4" />} title="Email delivery" description="Where reminder emails are sent from" flush>
+        <Section
+          icon={<Mail className="size-4" />}
+          title="Email delivery"
+          description="Where reminder emails are sent from"
+          flush
+        >
           {s && (
             <>
               <div className="border-b border-line px-5 py-4">
-                {s.mail_is_test_inbox ? (
+                {s.demo_mode ? (
+                  <div className="rounded-lg bg-accent-bg px-4 py-3 text-[13px]">
+                    <div className="font-medium text-accent-ink">Demo: no email is ever sent</div>
+                    <div className="mt-0.5 text-ink-2">
+                      Reminders are written to Email activity so you can read them, but nothing leaves the app. All data
+                      is made up and resets every night.
+                    </div>
+                  </div>
+                ) : s.mail_is_test_inbox ? (
                   <div className="rounded-lg bg-soon-bg px-4 py-3 text-[13px]">
                     <div className="font-medium text-soon">Test inbox: emails don't reach clients</div>
                     <div className="mt-0.5 text-ink-2">
-                      Mail goes to Mailpit. Open <span>http://localhost:8025</span> to read it. Add a real
-                      SMTP server in <span>.env</span> to go live.
+                      Mail goes to Mailpit. Open <span>http://localhost:8025</span> to read it. Add a real SMTP server
+                      in <span>.env</span> to go live.
                     </div>
                   </div>
                 ) : (
@@ -122,7 +152,14 @@ export function SettingsPage() {
                 items={[
                   { label: "From", value: s.mail_from },
                   { label: "Reply-To", value: s.mail_reply_to || <span className="text-ink-4">Same as From</span> },
-                  { label: "SMTP server", value: <span>{s.smtp_host}:{s.smtp_port}</span> },
+                  {
+                    label: "SMTP server",
+                    value: (
+                      <span>
+                        {s.smtp_host}:{s.smtp_port}
+                      </span>
+                    ),
+                  },
                   { label: "Encryption", value: s.smtp_security === "none" ? "None" : s.smtp_security.toUpperCase() },
                   { label: "Sign-in", value: s.smtp_auth ? "Username and password (hidden)" : "None" },
                 ]}
@@ -137,7 +174,13 @@ export function SettingsPage() {
                   });
                 }}
               >
-                <Input type="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder={user.email} aria-label="Send test email to" />
+                <Input
+                  type="email"
+                  value={to}
+                  onChange={(e) => setTo(e.target.value)}
+                  placeholder={user.email}
+                  aria-label="Send test email to"
+                />
                 <Button type="submit" icon={<Send className="size-3.5" />} loading={test.isPending}>
                   Send test
                 </Button>
@@ -151,7 +194,10 @@ export function SettingsPage() {
             {s && (
               <DescriptionList
                 items={[
-                  { label: "Status", value: s.scheduler_enabled ? <Badge tone="ok">On</Badge> : <Badge tone="muted">Off</Badge> },
+                  {
+                    label: "Status",
+                    value: s.scheduler_enabled ? <Badge tone="ok">On</Badge> : <Badge tone="muted">Off</Badge>,
+                  },
                   { label: "Runs at", value: `${s.reminder_time} every day` },
                   { label: "Time zone", value: s.timezone },
                   { label: "Today", value: formatDate(s.today) },
@@ -173,7 +219,11 @@ export function SettingsPage() {
         </div>
 
         <div className="lg:col-span-2">
-          <Section icon={<KeyRound className="size-4" />} title="Your account" description={`Signed in as ${user.name} (${user.email})`}>
+          <Section
+            icon={<KeyRound className="size-4" />}
+            title="Your account"
+            description={`Signed in as ${user.name} (${user.email})`}
+          >
             <PasswordForm />
           </Section>
         </div>

@@ -162,10 +162,18 @@ function MailStatus() {
     <NavLink
       to="/settings"
       className="hidden items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] text-ink-3 hover:bg-fill md:flex"
-      title={s.mail_is_test_inbox ? "Emails go to the test inbox, not to clients" : `Sending through ${s.smtp_host}`}
+      title={
+        s.demo_mode
+          ? "Demo: no email is sent, and the data resets every night"
+          : s.mail_is_test_inbox
+            ? "Emails go to the test inbox, not to clients"
+            : `Sending through ${s.smtp_host}`
+      }
     >
       <span className={clsx("size-2 rounded-full", s.mail_is_test_inbox ? "bg-accent" : "bg-ok")} />
-      <span className="font-medium text-ink-2">{s.mail_is_test_inbox ? "Test inbox" : "Live email"}</span>
+      <span className="font-medium text-ink-2">
+        {s.demo_mode ? "Demo" : s.mail_is_test_inbox ? "Test inbox" : "Live email"}
+      </span>
       {s.scheduler_enabled && next && <span>· next check {formatDateTime(next)}</span>}
     </NavLink>
   );
