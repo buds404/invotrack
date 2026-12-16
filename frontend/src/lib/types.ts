@@ -1,6 +1,15 @@
 // Mirrors the API's response models (src/invotrack/web/schemas.py).
 // Amounts arrive as decimal strings so no precision is lost.
 
+export interface Profile {
+  name: string;
+  email: string;
+  created_at: string;
+  last_login_at: string | null;
+  other_sessions: number;
+  locked: boolean;
+}
+
 export interface User {
   id: number;
   name: string;
@@ -195,6 +204,7 @@ export interface Dashboard {
   due_this_week: MoneyCount;
   collected_30d: MoneyCount;
   aging: { key: string; label: string; amount: string; count: number }[];
+  late_clients: number;
   late_payers: {
     client_id: number;
     name: string;

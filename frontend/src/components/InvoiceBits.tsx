@@ -65,7 +65,7 @@ function SortHeader({
         })
       }
       className={clsx(
-        "group inline-flex items-center gap-1 uppercase tracking-[inherit] hover:text-ink",
+        "group inline-flex items-center gap-1 hover:text-ink",
         active && "text-ink",
         align === "right" && "flex-row-reverse",
       )}
@@ -96,7 +96,7 @@ export function InvoiceTable({
   hideClient?: boolean;
   empty?: ReactNode;
 }) {
-  const th = "label-caps px-5 py-3 text-left text-ink-3 whitespace-nowrap";
+  const th = "label-sm px-5 py-3 text-left text-ink-3 whitespace-nowrap";
   return (
     <>
       {/* Phones: one compact row per invoice instead of a wide table. */}

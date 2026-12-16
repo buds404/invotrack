@@ -9,9 +9,11 @@
   - Type: Inter only. Headings are semibold with tight tracking; numbers use tabular figures.
     No italics anywhere.
   - Colour: cool off-white, teal ink, and mint for "you are here" and "money came in".
-    Red always and only means late. Amber = due soon, green = paid. No gradients.
+    Red always and only means late, and it gets louder the longer an invoice is late.
+    Amber = due soon, green = paid. No gradients.
   - Shape: rounded cards (14px) and controls (10px), 1px borders, no drop shadows except on
-    floating things (dialogs, toasts).
+    floating things (dialogs, toasts). Tags are small rounded rectangles, not pills.
+  - Labels are sentence case, never uppercase.
   - Spacing: one 4px scale. Cards use 20px insets, rows 12px vertical / 20px horizontal,
     and 24px between cards.
 */
@@ -65,6 +67,14 @@
   --color-bad: #d92d20;
   --color-bad-bg: #fdecea;
   --color-bad-line: #f8c2bd;
+  /* Late gets louder with age: deep red for a month or more, darkest past two months. */
+  --color-bad-deep: #b42318;
+  --color-bad-max: #8f1d14;
+  /* The four "how long it's been late" shades: one red, lighter = more recent. */
+  --color-age-1: #f4a39b;
+  --color-age-2: #e86a5f;
+  --color-age-3: #d92d20;
+  --color-age-4: #8f1d14;
   --color-switch-on: #1f8a5b;
 
   /* Chart series (validated pair: colour-blind separation and contrast pass on white). */
@@ -130,13 +140,11 @@
   }
 }
 
-/* Small uppercase label, used for column heads and section labels. */
-@utility label-caps {
-  font-size: 11.5px;
+/* Small sentence-case label, used for column heads and section labels. */
+@utility label-sm {
+  font-size: 12.5px;
   line-height: 16px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  font-weight: 500;
 }
 
 @utility tabular {

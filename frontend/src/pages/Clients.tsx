@@ -124,7 +124,7 @@ export function ClientsPage() {
             </ul>
             <div className="scrollbar-thin hidden overflow-x-auto sm:block">
               <table className="w-full min-w-[860px] text-[13px]">
-                <thead className="label-caps border-b border-line text-left text-ink-3">
+                <thead className="label-sm border-b border-line text-left text-ink-3">
                   <tr>
                     <th className="py-3 pr-4 pl-5 font-medium">Client</th>
                     <th className="px-5 py-3 font-medium">Invoices</th>

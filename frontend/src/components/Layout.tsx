@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import { BellRing, FileText, FileUp, LogOut, Menu, Plus, Search, Send, Settings, Sun, Users, X } from "lucide-react";
+import { BellRing, FileText, FileUp, Menu, Plus, Search, Send, Settings, Sun, Users, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router";
@@ -72,10 +72,15 @@ const NAV: NavItem[] = [
   { to: "/activity", label: "Activity", icon: Send },
 ];
 
+/** First letter of a name for the avatar tile. */
+export function initial(name: string): string {
+  return (name.trim()[0] ?? "?").toUpperCase();
+}
+
 /** The dark navigation rail. Icons with short labels; the current page sits on a mint tile. */
 function Rail({ onNavigate }: { onNavigate?: () => void }) {
   const dashboard = useDashboard();
-  const { user, version, signOut } = useAuth();
+  const { user } = useAuth();
   const overdue = dashboard.data?.overdue.count ?? 0;
 
   return (
@@ -99,21 +104,26 @@ function Rail({ onNavigate }: { onNavigate?: () => void }) {
         <ul>
           <RailItem item={{ to: "/settings", label: "Settings", icon: Settings }} onNavigate={onNavigate} />
         </ul>
-        <div
-          className="flex size-9 items-center justify-center rounded-full bg-white/15 text-[13px] font-semibold"
-          title={`${user.name} · version ${version}`}
+        <NavLink
+          to="/profile"
+          onClick={onNavigate}
+          className="group flex w-[64px] flex-col items-center gap-1 text-[11px] font-medium"
+          title={`${user.name}: your profile`}
         >
-          {user.name.slice(0, 1).toUpperCase()}
-        </div>
-        <button
-          type="button"
-          onClick={() => void signOut()}
-          className="flex size-9 items-center justify-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white"
-          aria-label="Sign out"
-          title="Sign out"
-        >
-          <LogOut className="size-[18px]" />
-        </button>
+          {({ isActive }) => (
+            <>
+              <span
+                className={clsx(
+                  "flex size-10 items-center justify-center rounded-xl text-[14px] font-semibold transition-colors",
+                  isActive ? "bg-accent text-rail" : "bg-white/15 text-white group-hover:bg-white/25",
+                )}
+              >
+                {initial(user.name)}
+              </span>
+              <span className={isActive ? "text-white" : "text-white/60 group-hover:text-white"}>You</span>
+            </>
+          )}
+        </NavLink>
       </div>
     </nav>
   );

@@ -256,7 +256,7 @@ export function InvoicePage() {
         </div>
         <h1
           className={clsx(
-            "mt-2 text-[30px] leading-9 font-semibold tracking-[-0.03em]",
+            "mt-2 text-[26px] leading-8 font-semibold tracking-[-0.03em]",
             invoice.status === "void" && "text-ink-3",
           )}
         >
@@ -301,7 +301,7 @@ export function InvoicePage() {
         <div className="mt-6 space-y-6">
           {invoice.description && (
             <Card className="p-5 text-[14px]">
-              <div className="label-caps mb-1 text-ink-3">What it's for</div>
+              <div className="label-sm mb-1 text-ink-3">What it's for</div>
               {invoice.description}
             </Card>
           )}

@@ -196,7 +196,7 @@ export function ImportPage() {
           )}
           <div className="scrollbar-thin max-h-[560px] overflow-auto">
             <table className="w-full min-w-[760px] text-[13px]">
-              <thead className="label-caps sticky top-0 z-10 border-b border-line bg-surface text-left text-ink-3">
+              <thead className="label-sm sticky top-0 z-10 border-b border-line bg-surface text-left text-ink-3">
                 <tr>
                   <th className="py-3 pr-3 pl-5 font-medium">Line</th>
                   <th className="px-3 py-3 font-medium">Invoice</th>

@@ -79,6 +79,26 @@ class UserOut(BaseModel):
     email: str
 
 
+class ProfileOut(BaseModel):
+    """The signed-in user's own account, for the profile page."""
+
+    name: str
+    email: str
+    created_at: datetime
+    last_login_at: datetime | None
+    # Other browsers that are signed in to this account right now.
+    other_sessions: int
+    # In the public demo everyone shares one account, so it can't be edited.
+    locked: bool
+
+
+class ProfileIn(Strict):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=120)]
+    email: EmailStr
+    # Needed to change the sign-in email, so a borrowed session can't take over the account.
+    current_password: str | None = Field(default=None, max_length=256)
+
+
 class DemoLogin(BaseModel):
     email: str
     password: str
@@ -369,6 +389,8 @@ class Dashboard(BaseModel):
     due_this_week: MoneyCount
     collected_30d: MoneyCount
     aging: list[AgingBucket]
+    # How many different clients have something late.
+    late_clients: int
     late_payers: list[LatePayer]
     upcoming: list[InvoiceOut]
     recent_emails: list[EmailOut]

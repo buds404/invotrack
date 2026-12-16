@@ -59,10 +59,10 @@ def dashboard(_: CurrentUser, ctx: Ctx, db: DB) -> Dashboard:
 
     aging_defs = [
         ("current", "Not yet due", None, 0),
-        ("1_30", "1–30 days", 1, 30),
-        ("31_60", "31–60 days", 31, 60),
-        ("61_90", "61–90 days", 61, 90),
-        ("90_plus", "Over 90 days", 91, None),
+        ("1_6", "Under a week", 1, 6),
+        ("7_30", "1 to 4 weeks", 7, 30),
+        ("31_60", "1 to 2 months", 31, 60),
+        ("61_plus", "Over 2 months", 61, None),
     ]
     aging: list[AgingBucket] = []
     for key, label, lo, hi in aging_defs:
@@ -150,6 +150,12 @@ def dashboard(_: CurrentUser, ctx: Ctx, db: DB) -> Dashboard:
             db, Invoice.status == "paid", Invoice.paid_on >= today - timedelta(days=30)
         ),
         aging=aging,
+        late_clients=db.scalar(
+            select(func.count(func.distinct(Invoice.client_id))).where(
+                is_open, Invoice.due_date < today
+            )
+        )
+        or 0,
         late_payers=late_payers,
         upcoming=invoices_out(db, upcoming, today),
         recent_emails=[email_out(e) for e in emails],

@@ -28,7 +28,7 @@ function Stat({
   const late = tone === "bad" && /[1-9]/.test(value);
   return (
     <div className="p-5">
-      <div className="label-caps text-ink-3">{label}</div>
+      <div className="label-sm text-ink-3">{label}</div>
       <div
         className={clsx(
           "tabular mt-3 text-[20px] leading-7 font-semibold tracking-[-0.03em] sm:text-[26px] sm:leading-8",
@@ -91,7 +91,7 @@ export function ClientPage() {
             {initials(client.name)}
           </span>
           <div>
-            <h1 className="text-[30px] leading-9 font-semibold tracking-[-0.03em]">{client.name}</h1>
+            <h1 className="text-[26px] leading-8 font-semibold tracking-[-0.03em]">{client.name}</h1>
             <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-ink-3">
               {client.contact_name && <span>{client.contact_name}</span>}
               <span className="inline-flex items-center gap-1">
